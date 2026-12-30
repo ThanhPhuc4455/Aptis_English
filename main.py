@@ -124,19 +124,20 @@ def grade(req: Request, i: int, order: str = Form()):
 
 def parse(text):
     """Tách các bài: dòng 'Topic:', câu mở đầu, rồi các câu đánh số."""
+    text = text.replace("\u200b", "").replace("\xa0", " ")
     out = []
     for block in re.split(r"(?im)^\s*topic\s*:", text)[1:]:
-        lines = [l.strip() for l in block.splitlines() if l.strip()]
+        lines = [l.strip() for l in block.splitlines() if l.strip() and not re.match(r"^\d{1,2}:\d{2}$", l.strip())]
         if not lines:
             continue
-        sents, numbered = [], False
+        sents = []
         for l in lines[1:]:
-            m = re.match(r"\d+\s*[.)]\s*(.*)", l)
+            m = re.match(r"^(?:\d{1,2}|O)\s*[.)]\s*(.*)$", l)
             if m or not sents:
-                sents.append(m.group(1) if m else l)
-                numbered = numbered or bool(m)
+                sents.append((m.group(1) if m else l).strip())
             else:
-                sents[-1] += " " + l
+                sents[-1] = (sents[-1] + " " + l).strip()
+        sents = [s for s in sents if s]
         out.append((lines[0], sents))
     return out
 
@@ -158,6 +159,7 @@ def admin(req: Request, msg: str = ""):
     body = (
         f"<p>{escape(msg)}</p>"
         "<form method='post' action='/admin/upload' enctype='multipart/form-data'><input type='file' name='file' accept='.docx,.pdf,.txt' required> <button>Tải đề lên</button></form>"
+        "<form method='post' action='/admin/paste' style='margin:.6rem 0'><textarea name='raw_text' rows='4' placeholder='Hoặc dán đề trực tiếp từ Zalo/Word vào đây (Part 2 có Topic:, Part 3 có ĐỀ 1...)' required></textarea><button style='margin-top:.3rem'>Tách đề từ văn bản</button></form>"
         "<div class='row' style='margin:.6rem 0'>"
         "<a href='/admin/exam/0?part=1'><button type='button'>+ Thêm Part 1</button></a>"
         "<a href='/admin/edit/0'><button type='button'>+ Thêm Part 2</button></a>"
@@ -221,7 +223,14 @@ def bulk_lessons(req: Request, action: str = Form()):
 @app.post("/admin/upload")
 def upload(req: Request, file: UploadFile = File()):
     need_admin(req)
-    text = read_file(file.filename, file.file.read())
+    return _import_plain_text(read_file(file.filename, file.file.read()))
+
+@app.post("/admin/paste")
+def paste_text(req: Request, raw_text: str = Form()):
+    need_admin(req)
+    return _import_plain_text(raw_text)
+
+def _import_plain_text(text):
     if "reading_ai" in globals():
         found_p3 = reading_ai.parse_part3_text(text)
         if found_p3:
