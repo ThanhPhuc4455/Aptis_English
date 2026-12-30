@@ -383,6 +383,49 @@ def parse_part1_text(text):
         out.append((t, {"questions": qs}, ["Chưa có AI hoặc gọi AI lỗi — hãy tự điền chỗ trống ___ và 3 lựa chọn."]))
     return out
 
+def parse_part4_titles_text(text):
+    """Tách đề Reading Part 4 dạng học thuộc 7 tiêu đề (Topic: ... 1. ... 7., không có bài đọc)."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u200b", "").replace("\xa0", " ")
+    blocks = re.split(r"(?im)^\s*topic\s*:\s*", text)
+    if len(blocks) < 2:
+        return []
+    out = []
+    num_re = re.compile(r"^([1-7])\s*[.)]\s*(.*)$")
+    for block in blocks[1:]:
+        lines = [l.strip() for l in block.splitlines() if l.strip()]
+        if not lines:
+            continue
+        topic = lines[0].strip()
+        headings = []
+        has_zero = False
+        for l in lines[1:]:
+            if re.match(r"^(?:0|O)\s*[.)]\s*", l):
+                has_zero = True
+                break
+            m = num_re.match(l)
+            if m:
+                headings.append(m.group(2).strip())
+            elif headings:
+                headings[-1] = (headings[-1] + " " + l).strip()
+            else:
+                # Non-numbered opening sentence -> likely Part 2, not title-only Part 4
+                headings = []
+                break
+        headings = [h for h in headings if h]
+        if has_zero or len(headings) != 7:
+            return []
+        avg_len = sum(len(h) for h in headings) / 7
+        if avg_len > 85:
+            return []
+        data = {
+            "mode": "titles",
+            "paragraphs": [""] * 7,
+            "headings": headings + [""],
+            "answers": list(range(7)),
+        }
+        out.append((topic, data, []))
+    return out
+
 def default_data(part):
     if part == 1:
         return {"questions": [{"prompt": "", "options": ["", "", ""], "answer": -1} for _ in range(5)]}
@@ -431,6 +474,8 @@ def normalize_data(part, data):
         ps = data.get("paragraphs") or []
         hs = data.get("headings") or []
         ans = data.get("answers") or []
+        if data.get("mode") == "titles":
+            base["mode"] = "titles"
         for idx in range(7):
             if idx < len(ps):
                 base["paragraphs"][idx] = str(ps[idx] or "")
@@ -439,6 +484,8 @@ def normalize_data(part, data):
         for idx in range(8):
             if idx < len(hs):
                 base["headings"][idx] = str(hs[idx] or "")
+        if base.get("mode") == "titles" and all(a == -1 for a in base["answers"]):
+            base["answers"] = list(range(7))
     return base
 
 def validate_for_approve(part, topic, data):
@@ -456,6 +503,12 @@ def validate_for_approve(part, topic, data):
             if not item["prompt"].strip() or item["answer"] not in (0, 1, 2, 3):
                 return f"Câu hỏi {i} chưa đủ nội dung hoặc chưa chọn đáp án."
     elif part == 4:
+        is_titles = data.get("mode") == "titles"
+        if is_titles:
+            for i in range(7):
+                if not data["headings"][i].strip():
+                    return f"Tiêu đề {i+1} đang trống."
+            return ""
         for i, p in enumerate(data["paragraphs"], 1):
             if not p.strip():
                 return f"Đoạn {i} đang trống."
@@ -752,6 +805,13 @@ def _render_exam_form(part, topic, data):
         for idx, h in enumerate(data["headings"]):
             html += f"<input name='h{idx}' value='{escape(h)}' placeholder='Tiêu đề {chr(65+idx)}' style='width:100%;margin:.25rem 0'>"
         html += "</div>"
+        is_titles = data.get("mode") == "titles"
+        html += (
+            f"<div class='card'><label style='display:flex;gap:.5rem;align-items:center;cursor:pointer'>"
+            f"<input type='checkbox' name='titles_only' value='1' {'checked' if is_titles else ''} style='width:auto'>"
+            f"<span><strong>Chế độ học thuộc 7 tiêu đề</strong> (không cần nhập đoạn văn &amp; tiêu đề 8; học viên kéo thả đúng thứ tự 1→7)</span>"
+            f"</label></div>"
+        )
         for idx, p in enumerate(data["paragraphs"]):
             sel = "".join(
                 f"<option value='{j}' {'selected' if data['answers'][idx] == j else ''}>Tiêu đề {chr(65+j)}</option>"
@@ -759,7 +819,7 @@ def _render_exam_form(part, topic, data):
             )
             html += (
                 f"<div class='card'><strong>Đoạn {idx+1}</strong>"
-                f"<textarea name='p{idx}' rows='4' placeholder='Nội dung đoạn {idx+1}'>{escape(p)}</textarea>"
+                f"<textarea name='p{idx}' rows='3' placeholder='Nội dung đoạn {idx+1} (để trống nếu học thuộc 7 tiêu đề)'>{escape(p)}</textarea>"
                 f"<select name='a{idx}'><option value='-1'>-- Chọn tiêu đề đúng --</option>{sel}</select></div>"
             )
     return html
@@ -902,11 +962,14 @@ async def save_exam(req: Request, i: int):
             } for idx in range(7)],
         }
     elif part == 4:
+        titles_only = str(form.get("titles_only") or "") == "1"
         data = {
             "paragraphs": [str(form.get(f"p{idx}") or "").strip() for idx in range(7)],
             "headings": [str(form.get(f"h{idx}") or "").strip() for idx in range(8)],
-            "answers": [int(form.get(f"a{idx}") or -1) for idx in range(7)],
+            "answers": list(range(7)) if titles_only else [int(form.get(f"a{idx}") or -1) for idx in range(7)],
         }
+        if titles_only:
+            data["mode"] = "titles"
     else:
         raise HTTPException(400)
 
@@ -981,6 +1044,26 @@ def do_exam(req: Request, i: int):
                 f"<select name='q{idx}' required><option value=''>-- Chọn người --</option>{opts}</select></div>"
             )
         body += f"<div class='grid2'><div>{people_html}</div><div>{qs_html}</div></div>"
+    elif part == 4 and data.get("mode") == "titles":
+        hs = data["headings"][:7]
+        if is_admin:
+            items = "".join(f"<li class='first'><strong>{idx+1}.</strong> {escape(h)}</li>" for idx, h in enumerate(hs))
+            return main.page(req, row["topic"], f"{banner}<p class='badge'>Reading Part 4 • Học thuộc thứ tự 7 tiêu đề</p><ol>{items}</ol>")
+        import random
+        order = list(range(7))
+        random.shuffle(order)
+        items = "".join(f"<li class='move' data-i='{k}'>☰ {escape(hs[k])}</li>" for k in order)
+        body_t = (
+            f"<p class='badge'>Reading Part 4 • Sắp xếp đúng thứ tự 7 tiêu đề</p>"
+            f"<p>Kéo thả 7 tiêu đề dưới đây theo đúng thứ tự từ 1 đến 7 (không có đoạn văn).</p>"
+            f"<ul id='list'>{items}</ul>"
+            f"<form method='post' onsubmit=\"order.value=[...list.children].map(x=>x.dataset.i).join(',')\">"
+            f"<input type='hidden' name='order' value='{','.join(str(x) for x in order)}'>"
+            f"<button class='btn-finish'>Finish / Nộp bài</button></form>"
+            f"<script src='https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js'></script>"
+            f"<script>new Sortable(list,{{animation:150}})</script>"
+        )
+        return main.page(req, row["topic"], body_t)
     elif part == 4:
         heads = "".join(f"<li><strong>{chr(65+j)}.</strong> {escape(h)}</li>" for j, h in enumerate(data["headings"]))
         opts = "".join(f"<option value='{j}'>{chr(65+j)}. {escape(h)}</option>" for j, h in enumerate(data["headings"]))
@@ -1085,6 +1168,22 @@ async def grade_exam(req: Request, i: int):
                 f"<li class='{'ok' if ok else 'no'}'><strong>Câu {idx+1}:</strong> {escape(item['prompt'])}<br>"
                 f"Bạn chọn: {escape(your_txt)} | Đáp án đúng: <strong>{escape(right_txt)}</strong></li>"
             )
+    elif part == 4 and data.get("mode") == "titles":
+        hs = data["headings"][:7]
+        raw_ord = str(form.get("order") or "")
+        try:
+            ids = [int(x) for x in raw_ord.split(",") if x.strip()]
+            assert sorted(ids) == list(range(7))
+        except (ValueError, AssertionError):
+            raise HTTPException(400, "Bài nộp không hợp lệ")
+        picked = ids
+        marks = [k == pos for pos, k in enumerate(ids)]
+        details = "".join(
+            f"<li class='{'ok' if m else 'no'}'><strong>Vị trí {pos+1}:</strong> {escape(hs[k])}"
+            + ("" if m else f"<br><small>Đáp án đúng: <strong>{escape(hs[pos])}</strong></small>")
+            + "</li>"
+            for pos, (k, m) in enumerate(zip(ids, marks))
+        )
     elif part == 4:
         for idx, right_idx in enumerate(data["answers"]):
             ans = int(form.get(f"q{idx}", -1))

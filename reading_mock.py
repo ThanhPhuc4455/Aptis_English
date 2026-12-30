@@ -249,6 +249,16 @@ def _render_q4_part3(data):
 
 
 def _render_q5_part4(topic, data):
+    if data.get("mode") == "titles":
+        hs = data["headings"][:7]
+        order = list(range(7))
+        random.shuffle(order)
+        cards = "".join(f"<div class='mock-drag' data-i='{k}'><span class='grip'>⋮⋮</span>{escape(hs[k])}</div>" for k in order)
+        return (
+            f"<p><strong>Chế độ học thuộc 7 tiêu đề — {escape(topic)}.</strong> Kéo thả 7 tiêu đề theo đúng thứ tự từ 1 đến 7.</p>"
+            f"<div class='mock-p2-right' id='q5_list' data-slot='4'>{cards}</div>"
+            f"<input type='hidden' name='q5_order' id='q5_order' value='{','.join(str(x) for x in order)}'>"
+        )
     opts = "<option value=''>-- chọn tiêu đề --</option>" + "".join(
         f"<option value='{j}'>{chr(65+j)}. {escape(h)}</option>" for j, h in enumerate(data["headings"])
     )
@@ -311,7 +321,13 @@ def mock_run(req: Request, sid: int):
             inner = _render_q4_part3(main.reading_ai.normalize_data(3, json.loads(er[0]["data"]))) if er else "<p class='warn'>Không tìm thấy đề.</p>"
         elif item["kind"] == "exam" and item["part"] == 4:
             er = q("SELECT topic, data FROM exams WHERE id=?", item["id"])
-            inner = _render_q5_part4(er[0]["topic"], main.reading_ai.normalize_data(4, json.loads(er[0]["data"]))) if er else "<p class='warn'>Không tìm thấy đề.</p>"
+            if er:
+                pdata = main.reading_ai.normalize_data(4, json.loads(er[0]["data"]))
+                inner = _render_q5_part4(er[0]["topic"], pdata)
+                if pdata.get("mode") == "titles":
+                    sortable_ids.append("q5")
+            else:
+                inner = "<p class='warn'>Không tìm thấy đề.</p>"
         else:
             inner = "<p class='warn'>Định dạng chưa hỗ trợ.</p>"
         panes += f"<div class='mock-pane' data-pane='{idx}'>{header}{inner}</div>"
@@ -454,11 +470,23 @@ async def mock_submit(req: Request, sid: int):
             if not er:
                 continue
             data = main.reading_ai.normalize_data(4, json.loads(er[0]["data"]))
-            picks = [int(form.get(f"q5_{i}") or -1) for i in range(7)]
-            sc = sum(1 for i, ans in enumerate(data["answers"]) if picks[i] == ans)
-            total_score += sc
-            total_max += 7
-            saved[key] = {"score": sc, "total": 7, "picks": picks}
+            if data.get("mode") == "titles":
+                raw_ord = str(form.get("q5_order") or "")
+                try:
+                    ids = [int(x) for x in raw_ord.split(",") if x.strip()]
+                    assert sorted(ids) == list(range(7))
+                except (ValueError, AssertionError):
+                    ids = list(range(7))
+                sc = sum(1 for pos, k in enumerate(ids) if k == pos)
+                total_score += sc
+                total_max += 7
+                saved[key] = {"score": sc, "total": 7, "order": ids, "mode": "titles"}
+            else:
+                picks = [int(form.get(f"q5_{i}") or -1) for i in range(7)]
+                sc = sum(1 for i, ans in enumerate(data["answers"]) if picks[i] == ans)
+                total_score += sc
+                total_max += 7
+                saved[key] = {"score": sc, "total": 7, "picks": picks}
 
     q(
         "UPDATE mock_sessions SET submitted_at=?, score=?, total=?, answers=? WHERE id=?",
@@ -510,12 +538,18 @@ def mock_result(req: Request, sid: int):
                 detail += f"<li class='{'ok' if ok else 'no'}'>{escape(it['prompt'])} — Bạn chọn: {escape(y)} | Đáp án: <strong>{escape(r)}</strong></li>"
         elif item["kind"] == "exam" and item["part"] == 4:
             data = main.reading_ai.normalize_data(4, json.loads(q("SELECT data FROM exams WHERE id=?", item["id"])[0]["data"]))
-            for i, ans in enumerate(data["answers"]):
-                p = res["picks"][i]
-                ok = p == ans
-                y = f"{chr(65+p)}. {data['headings'][p]}" if 0 <= p < 8 else "Chưa chọn"
-                r = f"{chr(65+ans)}. {data['headings'][ans]}" if 0 <= ans < 8 else ""
-                detail += f"<li class='{'ok' if ok else 'no'}'>Đoạn {i+1}: {escape(y)} | Đáp án: <strong>{escape(r)}</strong></li>"
+            if res.get("mode") == "titles":
+                hs = data["headings"][:7]
+                for pos, k in enumerate(res["order"]):
+                    ok = k == pos
+                    detail += f"<li class='{'ok' if ok else 'no'}'>Vị trí {pos+1}: {escape(hs[k])} | Đáp án: <strong>{escape(hs[pos])}</strong></li>"
+            else:
+                for i, ans in enumerate(data["answers"]):
+                    p = res["picks"][i]
+                    ok = p == ans
+                    y = f"{chr(65+p)}. {data['headings'][p]}" if 0 <= p < 8 else "Chưa chọn"
+                    r = f"{chr(65+ans)}. {data['headings'][ans]}" if 0 <= ans < 8 else ""
+                    detail += f"<li class='{'ok' if ok else 'no'}'>Đoạn {i+1}: {escape(y)} | Đáp án: <strong>{escape(r)}</strong></li>"
         blocks += (
             f"<details class='part-box' open><summary>"
             f"<span>{labels[key]}</span><span class='skill-pill sk-reading'>{res['score']}/{res['total']}</span></summary>"

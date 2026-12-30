@@ -424,6 +424,11 @@ def _import_plain_text(text):
             for topic, pdata, warns in found_p3:
                 q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(3, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
             return go(f"/admin?msg=Đã tách {len(found_p3)} bài Reading Part 3. Mở từng bài để kiểm tra và duyệt.")
+        found_p4t = reading_ai.parse_part4_titles_text(text)
+        if found_p4t:
+            for topic, pdata, warns in found_p4t:
+                q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',4,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(4, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
+            return go(f"/admin?msg=Đã tách {len(found_p4t)} bài Reading Part 4 (học thuộc 7 tiêu đề). Mở từng bài để kiểm tra và duyệt.")
     found = parse(text)
     if found:
         for topic, s in found:
