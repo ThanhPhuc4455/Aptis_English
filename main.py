@@ -114,8 +114,25 @@ def need_admin(req):
 
 @app.get("/login")
 def login_page(req: Request, msg: str = ""):
-    form = lambda act, label: f"<form method='post' action='{act}'><h2>{label}</h2><input name='name' placeholder='Tên đăng nhập' required> <input name='pw' type='password' placeholder='Mật khẩu' required> <button>{label}</button></form>"
-    return page(req, "Tài khoản", f"<p>{escape(msg)}</p>" + form("/login", "Đăng nhập") + form("/register", "Đăng ký học viên"))
+    alert = f"<div class='first' style='border-left:5px solid var(--purple);margin-bottom:1rem'>{escape(msg)}</div>" if msg else ""
+    def auth_card(act, label, ac_pw, btn_cls, sub):
+        return (
+            f"<form method='post' action='{act}' class='part-box' style='margin:0'>"
+            f"<h2 style='margin-top:0'>{label}</h2>"
+            f"<p style='color:var(--muted);font-size:.9rem;margin-top:-.3rem'>{sub}</p>"
+            f"<div style='display:flex;flex-direction:column;gap:.65rem'>"
+            f"<input name='name' autocomplete='username' placeholder='Tên đăng nhập' required>"
+            f"<input name='pw' type='password' autocomplete='{ac_pw}' placeholder='Mật khẩu (tối thiểu 6 ký tự)' required>"
+            f"<button class='{btn_cls}' style='width:100%'>{label}</button>"
+            f"</div></form>"
+        )
+    cards = (
+        "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem;margin-top:.5rem'>"
+        + auth_card("/login", "Đăng nhập", "current-password", "btn-purple", "Dành cho học viên & quản trị viên")
+        + auth_card("/register", "Đăng ký học viên", "new-password", "", "Tạo tài khoản mới để luyện đề & lưu điểm")
+        + "</div>"
+    )
+    return page(req, "Tài khoản", alert + cards)
 
 @app.post("/login")
 def login(req: Request, name: str = Form(), pw: str = Form()):
