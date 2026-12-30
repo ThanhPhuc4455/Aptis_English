@@ -259,23 +259,26 @@ def admin(req: Request, msg: str = ""):
         f"<p>{escape(msg)}</p>"
         "<form method='post' action='/admin/upload' enctype='multipart/form-data'><input type='file' name='file' accept='.docx,.pdf,.txt' required> <button>Tải đề lên</button></form>"
         "<form method='post' action='/admin/paste' style='margin:.6rem 0'><textarea name='raw_text' rows='4' placeholder='Hoặc dán đề trực tiếp từ Zalo/Word vào đây (Part 2 có Topic:, Part 3 có ĐỀ 1...)' required></textarea><button style='margin-top:.3rem'>Tách đề từ văn bản</button></form>"
-        "<div class='row' style='margin:.6rem 0'>"
+        "<div class='card'>"
+        "<div class='row'>"
+        "<a href='/admin/import'><button type='button'>Nhập từ nhiều ảnh / file (AI)</button></a>"
         "<a href='/admin/exam/0?part=1'><button type='button'>+ Thêm Part 1</button></a>"
         "<a href='/admin/edit/0'><button type='button'>+ Thêm Part 2</button></a>"
         "<a href='/admin/exam/0?part=3'><button type='button'>+ Thêm Part 3</button></a>"
         "<a href='/admin/exam/0?part=4'><button type='button'>+ Thêm Part 4</button></a>"
         "</div>"
-        "<form method='post' action='/admin/lessons/bulk' class='row' style='margin:.4rem 0'>"
-        "<button name='action' value='approve_all' style='background:#16803c'>Duyệt tất cả Part 2</button>"
-        "<button name='action' value='delete_drafts' style='background:#c0262d' onclick=\"return confirm('Xóa tất cả Part 2 đang chờ duyệt?')\">Xóa Part 2 chờ duyệt</button>"
-        "</form><ul style='list-style:none;padding:0'>"
+        "<form method='post' action='/admin/all/bulk' class='row' style='margin-top:.5rem'>"
+        "<button name='action' value='approve_all' style='background:#16803c'>Duyệt tất cả chờ duyệt</button>"
+        "<button name='action' value='delete_drafts' style='background:#c0262d' onclick=\"return confirm('Xóa tất cả bài đang chờ duyệt (Part 1, 2, 3, 4)?')\">Xóa tất cả chờ duyệt</button>"
+        "</form></div>"
+        "<h2>Reading Part 2</h2><ul style='list-style:none;padding:0'>"
     )
     for r in q("SELECT * FROM lessons ORDER BY approved,id"):
         n = len(json.loads(r["sentences"]))
         tog_val, tog_lbl, tog_bg = ("draft", "Lưu nháp", "#475569") if r["approved"] else ("approve", "Duyệt", "#16803c")
         body += (
             f"<li style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap'>"
-            f"<div><a href='/admin/edit/{r['id']}'>{escape(r['topic'])}</a> ({n} câu, {'đã duyệt' if r['approved'] else 'chờ duyệt'})</div>"
+            f"<div><span class='skill-pill sk-reading'>Part 2</span> <a href='/admin/edit/{r['id']}'>{escape(r['topic'])}</a> <small>({n} câu, {'đã duyệt' if r['approved'] else 'chờ duyệt'})</small></div>"
             f"<form method='post' action='/admin/lesson/{r['id']}/quick' style='display:flex;gap:.35rem'>"
             f"<button name='action' value='{tog_val}' style='background:{tog_bg};padding:.35rem .65rem'>{tog_lbl}</button>"
             f"<button name='action' value='delete' style='background:#c0262d;padding:.35rem .65rem' onclick=\"return confirm('Xóa bài này?')\">Xóa</button>"
@@ -283,6 +286,31 @@ def admin(req: Request, msg: str = ""):
         )
     extra = reading_ai.render_admin_sections() if "reading_ai" in globals() else ""
     return page(req, "Quản lý đề", body + "</ul>" + extra)
+
+@app.post("/admin/all/bulk")
+def bulk_all(req: Request, action: str = Form()):
+    need_admin(req)
+    if action == "delete_drafts":
+        q("DELETE FROM lessons WHERE approved=0")
+        if "reading_ai" in globals():
+            q("DELETE FROM exams WHERE skill='Reading' AND approved=0")
+        return go("/admin?msg=Đã xóa tất cả bài đang chờ duyệt")
+    if action == "approve_all":
+        ok_p2, ok_ex, skip_ex = 0, 0, 0
+        for r in q("SELECT id, sentences FROM lessons WHERE approved=0"):
+            if len(json.loads(r["sentences"])) >= 3:
+                q("UPDATE lessons SET approved=1 WHERE id=?", r["id"])
+                ok_p2 += 1
+        if "reading_ai" in globals():
+            for row in q("SELECT * FROM exams WHERE skill='Reading' AND approved=0"):
+                err = reading_ai.validate_for_approve(row["part"], row["topic"], reading_ai.normalize_data(row["part"], json.loads(row["data"])))
+                if err:
+                    skip_ex += 1
+                else:
+                    q("UPDATE exams SET approved=1 WHERE id=?", row["id"])
+                    ok_ex += 1
+        return go(f"/admin?msg=Đã duyệt {ok_p2 + ok_ex} bài; bỏ qua {skip_ex} bài chưa đủ câu/đáp án.")
+    raise HTTPException(400)
 
 @app.post("/admin/lesson/{i}/quick")
 def quick_lesson(req: Request, i: int, action: str = Form()):

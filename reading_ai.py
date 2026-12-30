@@ -509,22 +509,7 @@ def render_admin_sections():
             f"<button name='action' value='delete' style='background:#c0262d;padding:.35rem .65rem' onclick=\"return confirm('Xóa bài này?')\">Xóa</button>"
             f"</form></li>"
         )
-    bulk = (
-        "<form method='post' action='/admin/exams/bulk' class='row' style='margin-top:.5rem'>"
-        "<button name='action' value='approve_all' style='background:#16803c'>Duyệt tất cả chờ duyệt</button>"
-        "<button name='action' value='delete_drafts' style='background:#c0262d' onclick=\"return confirm('Xóa tất cả bài Reading Part 1,3,4 đang chờ duyệt?')\">Xóa tất cả chờ duyệt</button>"
-        "</form>"
-    ) if rows else ""
-    return (
-        "<div class='card'><strong>Reading Part 1, 3, 4 & Nhập đề từ ảnh/file</strong>"
-        "<div class='row'>"
-        "<a href='/admin/import'><button type='button'>Nhập từ nhiều ảnh / file (AI)</button></a>"
-        "<a href='/admin/exam/0?part=1'><button type='button'>+ Thêm Part 1</button></a>"
-        "<a href='/admin/exam/0?part=3'><button type='button'>+ Thêm Part 3</button></a>"
-        "<a href='/admin/exam/0?part=4'><button type='button'>+ Thêm Part 4</button></a>"
-        "</div>" + bulk + "</div>"
-        f"<ul style='list-style:none;padding:0'>{items}</ul>"
-    )
+    return f"<h2>Reading Part 1, 3, 4</h2><ul style='list-style:none;padding:0'>{items or '<li>Chưa có bài nào.</li>'}</ul>"
 
 @app.get("/admin/import")
 def import_page(req: Request, msg: str = ""):
