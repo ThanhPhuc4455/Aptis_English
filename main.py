@@ -130,28 +130,70 @@ def grade(req: Request, i: int, order: str = Form()):
     return page(req, f"{lesson['topic']}: {sum(marks)}/{len(marks)}", f"<ol>{yours}</ol><h2>Đáp án</h2><div class='first'>{escape(s[0])}</div><ol>{right}</ol><a href='/do/{i}'>Làm lại</a>")
 
 def _split_sentences(lines):
-    """Gộp các dòng bị ngắt giữa chừng khi có đánh số 0./O./1..5.; giữ nguyên từng dòng nếu không đánh số."""
-    has_num = any(re.match(r"^(?:\d{1,2}|O)\s*[.)]\s*", l) for l in lines)
+    """Gộp các dòng bị ngắt giữa chừng khi có đánh số 0./O./1..5. hoặc bảng số 0..5; giữ nguyên từng dòng nếu không đánh số."""
+    num_re = re.compile(r"^(?:(\d{1,2}|O)\s*[.)]\s*(.*)|([0-5]|O)\s{2,}(.+)|([0-5]|O)\s+([A-Z\"'].+))$")
+    has_num = any(num_re.match(l) for l in lines)
     if not has_num:
         return [l for l in lines if l]
     sents = []
     for l in lines:
-        m = re.match(r"^(?:\d{1,2}|O)\s*[.)]\s*(.*)$", l)
-        if m or not sents:
-            sents.append((m.group(1) if m else l).strip())
+        m = num_re.match(l)
+        if m:
+            txt = (m.group(2) if m.group(1) is not None else (m.group(4) if m.group(3) is not None else m.group(6))).strip()
+            if txt or m.group(1) is not None:
+                sents.append(txt)
+        elif not sents:
+            sents.append(l)
         else:
             sents[-1] = (sents[-1] + " " + l).strip()
     return [s for s in sents if s]
 
+def _clean_part2_lines(lines):
+    out = []
+    for l in lines:
+        s = l.strip()
+        if not s:
+            continue
+        if re.match(r"^\d{1,2}:\d{2}$", s):
+            continue
+        if re.match(r"^APTIS GENERAL\s*\|\s*READING PRACTICE$", s, re.I):
+            continue
+        if re.match(r"^READING PART 2\s*&\s*3\s*[•·\-]\s*\d+$", s, re.I):
+            continue
+        out.append(s)
+    return out
+
 def parse(text):
-    """Tách các bài: dòng 'Topic:', câu mở đầu, rồi các câu đánh số."""
+    """Tách các bài Part 2: dạng 'Topic:' hoặc dạng mục '01. Tên bài' (PDF bảng)."""
     text = text.replace("\u200b", "").replace("\xa0", " ")
     out = []
-    for block in re.split(r"(?im)^\s*topic\s*:", text)[1:]:
-        lines = [l.strip() for l in block.splitlines() if l.strip() and not re.match(r"^\d{1,2}:\d{2}$", l.strip())]
-        if not lines:
-            continue
-        out.append((lines[0], _split_sentences(lines[1:])))
+    topic_blocks = re.split(r"(?im)^\s*topic\s*:", text)
+    if len(topic_blocks) > 1:
+        for block in topic_blocks[1:]:
+            lines = _clean_part2_lines(block.splitlines())
+            if not lines:
+                continue
+            out.append((lines[0], _split_sentences(lines[1:])))
+        return out
+
+    # Fallback: "01. library card" ... "23. ..."
+    sec_re = re.compile(r"(?m)^\s*\d{2}\.\s+(.+?)\s*$")
+    matches = list(sec_re.finditer(text))
+    for idx, m in enumerate(matches):
+        topic = m.group(1).strip()
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        lines = _clean_part2_lines(text[start:end].splitlines())
+        # Handle "23. Instructions ... O. Thank you ..." wrapped onto next line
+        mo = re.search(r"\s+O\.\s+(.+)$", topic)
+        if mo:
+            first_part = mo.group(1).strip()
+            topic = topic[:mo.start()].strip()
+            extra = []
+            while lines and not re.match(r"^(?:[0-5]|O)\b", lines[0]):
+                extra.append(lines.pop(0))
+            lines = ["O. " + " ".join([first_part] + extra)] + lines
+        out.append((topic, _split_sentences(lines)))
     return out
 
 def read_file(name, data):
