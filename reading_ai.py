@@ -1,4 +1,4 @@
-import os, json, base64, secrets, sqlite3, mimetypes, urllib.request, urllib.parse, urllib.error
+import os, re, json, base64, secrets, sqlite3, mimetypes, urllib.request, urllib.parse, urllib.error
 from html import escape
 from typing import List
 from fastapi import Request, Form, UploadFile, File, HTTPException
@@ -126,6 +126,134 @@ def analyze_images_with_gemini(image_paths):
         return None, [f"Lỗi gọi Gemini API ({e.code}): hãy kiểm tra GEMINI_API_KEY hoặc nhập tay từ ảnh gốc."]
     except Exception as e:
         return None, [f"Không đọc được bằng AI ({e}) — hãy nhập tay dựa vào ảnh gốc."]
+
+def _match_person_idx(name_str, people):
+    clean = re.sub(r"\(\d+\)", "", name_str or "").strip().lower()
+    clean = re.sub(r"[:.\-→●•]+$", "", clean).strip()
+    for idx, p in enumerate(people):
+        pname = p["name"].strip().lower()
+        if clean == pname or clean.startswith(pname) or pname.startswith(clean):
+            return idx
+    return -1
+
+def _parse_part3_qa(qa_text, people):
+    names_alt = "|".join(re.escape(p["name"]) for p in people)
+    person_only_re = re.compile(rf"^[●•\-\*\s]*({names_alt})\s*(?:\(\d+\))?\s*$", re.I)
+    arrow_re = re.compile(rf"^(.*?)\s*→\s*({names_alt})\s*(?:\(\d+\))?\s*$", re.I)
+    table_end_re = re.compile(rf"^(.*?)\s+({names_alt})\s*(?:\(\d+\))?\s*$", re.I)
+
+    raw_lines = [l.strip() for l in qa_text.splitlines() if l.strip()]
+    # Join lines starting with arrow onto previous line
+    lines = []
+    for l in raw_lines:
+        if l.startswith("→") and lines:
+            lines[-1] += " " + l
+        else:
+            lines.append(l)
+
+    questions = []
+    current_person = -1
+    buf = []
+
+    for l in lines:
+        if re.match(r"^(?:No\.?\s+)?Question\s+Answer$", l, re.I):
+            continue
+
+        # Style 2: Question -> Person
+        m_arr = arrow_re.match(l)
+        if m_arr:
+            q_txt = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", m_arr.group(1)).strip()
+            ans = _match_person_idx(m_arr.group(2), people)
+            if q_txt and ans >= 0:
+                questions.append({"prompt": q_txt, "answer": ans})
+            buf.clear()
+            continue
+
+        # Standalone person line (Style 3 group header OR Style 1 wrapped table answer)
+        m_ponly = person_only_re.match(l)
+        if m_ponly:
+            ans = _match_person_idx(m_ponly.group(1), people)
+            if buf:
+                q_txt = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", " ".join(buf)).strip()
+                if q_txt and ans >= 0:
+                    questions.append({"prompt": q_txt, "answer": ans})
+                buf.clear()
+            else:
+                current_person = ans
+            continue
+
+        # Style 1: Table row ending with Person name
+        m_tbl = table_end_re.match(l)
+        if m_tbl and ("?" in m_tbl.group(1) or buf):
+            head = re.sub(r"^\d+\s+", "", m_tbl.group(1)).strip()
+            q_txt = " ".join(buf + ([head] if head else [])).strip()
+            q_txt = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", q_txt).strip()
+            ans = _match_person_idx(m_tbl.group(2), people)
+            if q_txt and ans >= 0:
+                questions.append({"prompt": q_txt, "answer": ans})
+                buf.clear()
+                continue
+
+        # Style 3: Question bullet under current_person
+        if current_person >= 0:
+            is_new_q = bool(re.match(r"^(?:[●•\-\*]|\d+[.)])\s+", l))
+            clean_l = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", l).strip()
+            if is_new_q or not questions:
+                questions.append({"prompt": clean_l, "answer": current_person})
+            else:
+                questions[-1]["prompt"] += " " + clean_l
+            continue
+
+        # Buffer for wrapped table question
+        clean_l = re.sub(r"^\d+\s+", "", l).strip()
+        if clean_l:
+            buf.append(clean_l)
+
+    return questions
+
+def parse_part3_text(text):
+    """Tách nhiều đề Reading Part 3 (ĐỀ N: Topic, 4 người, Questions & Answers)."""
+    header_re = re.compile(r"(?im)^\s*ĐỀ\s+\d+\s*[:.\-]\s*(.+?)\s*$")
+    matches = list(header_re.finditer(text))
+    if not matches:
+        return []
+    out = []
+    person_re = re.compile(r"^(?:(Person\s+[A-D])\b\s*[:.\-]?\s*(.*)|([A-Z][a-zA-Z]{1,15})\s*:\s*(.*)|(Anna|Ben|Chloe|David)\b\s*[:.\-]?\s*(.*))$", re.I)
+
+    for idx, m in enumerate(matches):
+        topic = m.group(1).strip()
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        block = text[start:end]
+
+        qa_split = re.split(r"(?im)^\s*Questions\s*&\s*Answers\s*:?\s*$", block, maxsplit=1)
+        passage_text = qa_split[0]
+        qa_text = qa_split[1] if len(qa_split) > 1 else ""
+
+        people = []
+        for line in passage_text.splitlines():
+            s = line.strip()
+            if not s or s.startswith("---"):
+                continue
+            pm = person_re.match(s)
+            if pm and len(people) < 4:
+                name = (pm.group(1) or pm.group(3) or pm.group(5)).strip()
+                rest = (pm.group(2) or pm.group(4) or pm.group(6) or "").strip()
+                people.append({"name": name, "text": rest})
+            elif people:
+                people[-1]["text"] = (people[-1]["text"] + " " + s).strip()
+
+        if len(people) != 4:
+            continue
+        for p in people:
+            p["text"] = re.sub(r"\s*\(\d+\)", "", p["text"]).strip()
+
+        questions = _parse_part3_qa(qa_text, people)
+        warns = []
+        if len(questions) != 7:
+            warns.append(f"Tách được {len(questions)}/7 câu hỏi, cần kiểm tra lại trước khi duyệt.")
+        out.append((topic, {"people": people, "questions": questions}, warns))
+    return out
 
 def default_data(part):
     if part == 1:
@@ -269,12 +397,12 @@ def import_page(req: Request, msg: str = ""):
         <option value='3'>Reading Part 3 (4 người, 7 câu)</option>
         <option value='4'>Reading Part 4 (7 đoạn, 8 tiêu đề)</option>
       </select></p>
-      <p><label>Chọn hoặc bấm <strong>Ctrl+V</strong> để dán 1 hoặc nhiều ảnh (theo thứ tự):</label></p>
+      <p><label>Chọn file đề (<code>.pdf</code>, <code>.docx</code>, <code>.txt</code>) hoặc bấm <strong>Ctrl+V</strong> để dán nhiều ảnh:</label></p>
       <div id='dropZone' tabindex='0' style='border:2px dashed #0b5cad;border-radius:8px;padding:1rem;text-align:center;background:#f8fbff;margin:.5rem 0;cursor:pointer'>
         Bấm vào đây rồi nhấn <strong>Ctrl+V</strong> để dán ảnh chụp màn hình (có thể dán nhiều lần liên tiếp)<br>
-        <small>hoặc chọn tệp bên dưới</small>
+        <small>hoặc chọn file .pdf / .docx / .txt / ảnh bên dưới</small>
       </div>
-      <p><input id='fileInput' type='file' name='files' accept='.png,.jpg,.jpeg,.webp' multiple required></p>
+      <p><input id='fileInput' type='file' name='files' accept='.pdf,.docx,.txt,.png,.jpg,.jpeg,.webp' multiple required></p>
       <div id='previewList' class='row'></div>
       <button>Đọc đề & Kiểm tra trước khi duyệt</button>
     </form>
@@ -296,21 +424,24 @@ def import_page(req: Request, msg: str = ""):
           box.className = 'card';
           box.style.maxWidth = '180px';
           box.style.textAlign = 'center';
-          const img = document.createElement('img');
-          img.src = URL.createObjectURL(f);
-          img.style.maxWidth = '100%';
-          img.style.maxHeight = '140px';
-          img.style.display = 'block';
-          img.style.margin = '0 auto .4rem';
+          if(f.type && f.type.startsWith('image/')){{
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(f);
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '140px';
+            img.style.display = 'block';
+            img.style.margin = '0 auto .4rem';
+            box.append(img);
+          }}
           const cap = document.createElement('div');
-          cap.textContent = 'Ảnh ' + (idx + 1);
+          cap.textContent = (f.type && f.type.startsWith('image/')) ? ('Ảnh ' + (idx + 1)) : f.name;
           const del = document.createElement('button');
           del.type = 'button';
           del.textContent = 'Xóa';
           del.style.background = '#c0262d';
           del.style.marginTop = '.3rem';
           del.onclick = () => {{ list.splice(idx, 1); sync(); }};
-          box.append(img, cap, del);
+          box.append(cap, del);
           preview.appendChild(box);
         }});
       }}
@@ -354,15 +485,50 @@ def import_page(req: Request, msg: str = ""):
 def import_upload(req: Request, hint_part: str = Form("auto"), files: List[UploadFile] = File()):
     need_admin(req)
     os.makedirs("uploads", exist_ok=True)
-    stored_names, paths = [], []
+    doc_files, img_files = [], []
     for f in files:
         ext = os.path.splitext(f.filename)[1].lower()
-        if ext not in (".png", ".jpg", ".jpeg", ".webp"):
-            raise HTTPException(400, f"Chỉ nhận ảnh .png, .jpg, .jpeg, .webp ({f.filename})")
+        raw = f.file.read()
+        if ext in (".pdf", ".docx", ".txt"):
+            doc_files.append((f.filename, raw))
+        elif ext in (".png", ".jpg", ".jpeg", ".webp"):
+            img_files.append((ext, raw))
+        else:
+            raise HTTPException(400, f"Không hỗ trợ loại file: {f.filename}")
+
+    if doc_files:
+        p3_count, p2_count, last_eid = 0, 0, 0
+        for fname, raw in doc_files:
+            text = main.read_file(fname, raw)
+            if hint_part in ("auto", "3"):
+                found_p3 = parse_part3_text(text)
+                if found_p3:
+                    for topic, pdata, warns in found_p3:
+                        last_eid = insert_id(
+                            "INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)",
+                            topic, json.dumps(normalize_data(3, pdata), ensure_ascii=False),
+                            json.dumps(warns, ensure_ascii=False),
+                        )
+                        p3_count += 1
+                    continue
+            if hint_part in ("auto", "2"):
+                found_p2 = main.parse(text)
+                if found_p2:
+                    for topic, sents in found_p2:
+                        q("INSERT INTO lessons(topic,sentences,approved) VALUES(?,?,0)", topic, json.dumps(sents, ensure_ascii=False))
+                        p2_count += 1
+        if p3_count == 1 and p2_count == 0:
+            return go(f"/admin/exam/{last_eid}")
+        if p3_count or p2_count:
+            return go("/admin?msg=" + urllib.parse.quote(f"Đã tách {p3_count} bài Part 3 và {p2_count} bài Part 2 chờ duyệt."))
+        return go("/admin/import?msg=" + urllib.parse.quote("Không tách được đề từ file. Hãy kiểm tra lại định dạng file."))
+
+    stored_names, paths = [], []
+    for ext, raw in img_files:
         stored = secrets.token_hex(8) + ext
         path = os.path.join("uploads", stored)
         with open(path, "wb") as out:
-            out.write(f.file.read())
+            out.write(raw)
         stored_names.append(stored)
         paths.append(path)
 
