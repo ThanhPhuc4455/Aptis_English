@@ -260,7 +260,7 @@ def import_page(req: Request, msg: str = ""):
         else "<p class='warn'>Chưa có <code>GEMINI_API_KEY</code> trong <code>.env</code>. Bạn vẫn có thể tải nhiều ảnh lên để xem đối chiếu bên trái và nhập tay bên phải.</p>"
     )
     body = f"""<p>{escape(msg)}</p>{note}
-    <form method='post' enctype='multipart/form-data' class='card'>
+    <form method='post' enctype='multipart/form-data' class='card' id='importForm'>
       <p><label>Chọn Part (hoặc để AI tự nhận diện):</label><br>
       <select name='hint_part'>
         <option value='auto'>Tự nhận diện bằng AI</option>
@@ -269,10 +269,85 @@ def import_page(req: Request, msg: str = ""):
         <option value='3'>Reading Part 3 (4 người, 7 câu)</option>
         <option value='4'>Reading Part 4 (7 đoạn, 8 tiêu đề)</option>
       </select></p>
-      <p><label>Chọn 1 hoặc nhiều ảnh của cùng 1 đề (theo thứ tự):</label><br>
-      <input type='file' name='files' accept='.png,.jpg,.jpeg,.webp' multiple required></p>
+      <p><label>Chọn hoặc bấm <strong>Ctrl+V</strong> để dán 1 hoặc nhiều ảnh (theo thứ tự):</label></p>
+      <div id='dropZone' tabindex='0' style='border:2px dashed #0b5cad;border-radius:8px;padding:1rem;text-align:center;background:#f8fbff;margin:.5rem 0;cursor:pointer'>
+        Bấm vào đây rồi nhấn <strong>Ctrl+V</strong> để dán ảnh chụp màn hình (có thể dán nhiều lần liên tiếp)<br>
+        <small>hoặc chọn tệp bên dưới</small>
+      </div>
+      <p><input id='fileInput' type='file' name='files' accept='.png,.jpg,.jpeg,.webp' multiple required></p>
+      <div id='previewList' class='row'></div>
       <button>Đọc đề & Kiểm tra trước khi duyệt</button>
-    </form>"""
+    </form>
+    <script>
+    (function(){{
+      const input = document.getElementById('fileInput');
+      const preview = document.getElementById('previewList');
+      const zone = document.getElementById('dropZone');
+      let list = [];
+      let pasteIdx = 1;
+
+      function sync(){{
+        const dt = new DataTransfer();
+        list.forEach(f => dt.items.add(f));
+        input.files = dt.files;
+        preview.innerHTML = '';
+        list.forEach((f, idx) => {{
+          const box = document.createElement('div');
+          box.className = 'card';
+          box.style.maxWidth = '180px';
+          box.style.textAlign = 'center';
+          const img = document.createElement('img');
+          img.src = URL.createObjectURL(f);
+          img.style.maxWidth = '100%';
+          img.style.maxHeight = '140px';
+          img.style.display = 'block';
+          img.style.margin = '0 auto .4rem';
+          const cap = document.createElement('div');
+          cap.textContent = 'Ảnh ' + (idx + 1);
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = 'Xóa';
+          del.style.background = '#c0262d';
+          del.style.marginTop = '.3rem';
+          del.onclick = () => {{ list.splice(idx, 1); sync(); }};
+          box.append(img, cap, del);
+          preview.appendChild(box);
+        }});
+      }}
+
+      function addFiles(files){{
+        for(const f of files){{
+          if(f.type && f.type.startsWith('image/')) list.push(f);
+        }}
+        sync();
+      }}
+
+      input.addEventListener('change', () => {{
+        for(const f of input.files) list.push(f);
+        sync();
+      }});
+
+      zone.addEventListener('click', () => zone.focus());
+      window.addEventListener('paste', (e) => {{
+        const items = e.clipboardData && e.clipboardData.items;
+        if(!items) return;
+        const added = [];
+        for(const it of items){{
+          if(it.type.startsWith('image/')){{
+            const blob = it.getAsFile();
+            if(blob){{
+              const ext = (blob.type.split('/')[1] || 'png').replace('jpeg','jpg');
+              added.push(new File([blob], 'paste_' + (pasteIdx++) + '.' + ext, {{type: blob.type}}));
+            }}
+          }}
+        }}
+        if(added.length){{
+          e.preventDefault();
+          addFiles(added);
+        }}
+      }});
+    }})();
+    </script>"""
     return main.page(req, "Nhập đề từ nhiều ảnh", body)
 
 @app.post("/admin/import")
