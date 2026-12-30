@@ -456,7 +456,7 @@ def parse_part1_text(text):
 def parse_part4_titles_text(text):
     """Tách đề Reading Part 4 dạng học thuộc 7 tiêu đề (Topic: ... 1. ... 7., không có bài đọc)."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u200b", "").replace("\xa0", " ")
-    blocks = re.split(r"(?im)^\s*topic\s*:\s*", text)
+    blocks = re.split(r"(?im)^\s*topic\s*(?:\([^)]*\))?\s*:\s*", text)
     if len(blocks) < 2:
         return []
     out = []

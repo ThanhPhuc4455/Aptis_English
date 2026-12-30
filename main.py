@@ -398,7 +398,7 @@ def parse(text):
     text = re.sub(r"(?im)^.*APTIS GENERAL\s*\|\s*READING PRACTICE.*$", "", text)
     text = re.sub(r"(?im)^.*READING PART 2\s*&\s*3\s*[•·\-]\s*\d+.*$", "", text)
     out = []
-    topic_blocks = re.split(r"(?im)^\s*topic\s*:", text)
+    topic_blocks = re.split(r"(?im)^\s*topic\s*(?:\([^)]*\))?\s*:", text)
     if len(topic_blocks) > 1:
         for block in topic_blocks[1:]:
             lines = _clean_part2_lines(block.splitlines())
