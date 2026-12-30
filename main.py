@@ -169,7 +169,7 @@ def home(req: Request):
         for r in rows
     )
     note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
-    mock_cta = (
+    mock_cta = "" if is_admin else (
         "<div class='part-box' style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-left:5px solid #2d0e5f'>"
         "<div><strong>Thi thử Reading chuẩn Aptis (5 Questions • 35 phút)</strong>"
         "<div style='color:var(--muted);font-size:.9rem'>Tự ghép Q1 (Part 1) + Q2 &amp; Q3 (2 bài Part 2 khác nhau) + Q4 (Part 3) + Q5 (Part 4) từ ngân hàng đề đã duyệt.</div></div>"

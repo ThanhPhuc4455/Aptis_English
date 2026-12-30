@@ -60,7 +60,7 @@ _prev_page_mock = main.page
 def _mock_page(req, title, body):
     res = _prev_page_mock(req, title, body)
     html = res.body.decode().replace("</style>", MOCK_CSS + "</style>", 1)
-    if req.session.get("user"):
+    if req.session.get("user") and req.session.get("role") != "admin":
         html = html.replace("</nav>", "<a href='/reading/mock'>Thi thử Reading (5 Qs)</a></nav>", 1)
     return type(res)(html)
 main.page = _mock_page
