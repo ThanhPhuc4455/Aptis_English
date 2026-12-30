@@ -118,7 +118,7 @@ def analyze_images_with_gemini(image_paths):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=45) as resp:
+        with urllib.request.urlopen(req, timeout=180) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         text = raw["candidates"][0]["content"]["parts"][0]["text"]
         return json.loads(text), []
@@ -485,13 +485,44 @@ def edit_exam(req: Request, i: int, part: int = 1, msg: str = ""):
         "<button name='action' value='delete' style='background:#c0262d'>Xóa bài</button></div></form>"
     )
     if imgs:
-        left = "<div class='imgbox sticky'><h3>Ảnh gốc đối chiếu</h3>" + "".join(
+        re_ai = (
+            f"<form method='post' action='/admin/exam/{i}/ai' style='margin-bottom:.6rem'>"
+            "<button type='submit' style='background:#0f766e'>Thử đọc lại bằng AI</button></form>"
+        )
+        left = "<div class='imgbox sticky'><h3>Ảnh gốc đối chiếu</h3>" + re_ai + "".join(
             f"<img src='/admin/exam/img/{escape(im)}' alt='Ảnh gốc'>" for im in imgs
         ) + "</div>"
         body = f"{warn_html}<div class='grid2'>{left}<div>{form_html}</div></div>"
     else:
         body = warn_html + form_html
     return main.page(req, f"Sửa Reading {READING_PART_NAMES.get(part, f'Part {part}')}", body)
+
+@app.post("/admin/exam/{i}/ai")
+def retry_exam_ai(req: Request, i: int):
+    need_admin(req)
+    r = q("SELECT * FROM exams WHERE id=?", i)
+    if not r:
+        raise HTTPException(404)
+    row = r[0]
+    imgs = json.loads(row["images"] or "[]")
+    if not imgs:
+        return go(f"/admin/exam/{i}?msg=Không có ảnh gốc để đọc lại")
+    paths = [os.path.join("uploads", os.path.basename(im)) for im in imgs]
+    ai_res, ai_warns = analyze_images_with_gemini(paths)
+    if not ai_res:
+        q("UPDATE exams SET warnings=? WHERE id=?", json.dumps(ai_warns, ensure_ascii=False), i)
+        return go(f"/admin/exam/{i}")
+    part = row["part"]
+    if ai_res.get("part") in (1, 3, 4):
+        part = int(ai_res["part"])
+    topic = str(ai_res.get("topic") or row["topic"])
+    data = normalize_data(part, ai_res.get("data"))
+    warns = [str(w) for w in (ai_res.get("warnings") or [])]
+    q(
+        "UPDATE exams SET part=?, topic=?, data=?, warnings=? WHERE id=?",
+        part, topic, json.dumps(data, ensure_ascii=False), json.dumps(warns, ensure_ascii=False), i,
+    )
+    return go(f"/admin/exam/{i}")
 
 @app.post("/admin/exam/{i}")
 async def save_exam(req: Request, i: int):
