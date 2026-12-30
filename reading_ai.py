@@ -191,9 +191,14 @@ def _parse_part3_qa(qa_lines, people):
                 buf.clear()
                 continue
 
-        # Style 3: "-> who ..." or bullet under current_person
+        # Style 3: "-> who ..." or bullet or "Who ..." under current_person
         if current_person >= 0:
-            is_new_q = bool(re.match(r"^(?:->|=>|→|[●•>\-\*]|\d+[.)])\s*", l))
+            is_new_q = bool(
+                re.match(r"^(?:->|=>|→|[●•>\-\*]|\d+[.)])\s*", l)
+                or re.match(r"^Who\b", l, re.I)
+                or (questions and questions[-1]["answer"] != current_person)
+                or (questions and questions[-1]["prompt"].endswith("?"))
+            )
             clean_l = re.sub(r"^(?:->|=>|→|[●•>\-\*]|\d+[.)])\s*", "", l).strip()
             if clean_l:
                 if is_new_q or not questions:
