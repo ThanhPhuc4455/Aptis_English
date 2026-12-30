@@ -29,12 +29,51 @@ q("CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY, user TEXT, lesson 
 if ADMIN_PASSWORD:
     q("INSERT OR REPLACE INTO users VALUES('admin',?,'admin')", hash_pw(ADMIN_PASSWORD))
 
-CSS = """body{font-family:system-ui,sans-serif;max-width:42rem;margin:auto;padding:1rem;background:#f5f8fb;color:#14263a}
-a{color:#0b5cad}nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #14263a;padding-bottom:.5rem}
-input,textarea,button{font:inherit;padding:.6rem;box-sizing:border-box;max-width:100%}textarea{width:100%}
-button{background:#0b5cad;color:#fff;border:0;border-radius:6px;cursor:pointer}
-li,.first{background:#fff;border:1px solid #c3d2e0;border-radius:6px;padding:.7rem;margin:.4rem 0}
-li.move{cursor:grab}.ok{border-left:6px solid #16803c}.no{border-left:6px solid #c0262d}"""
+CSS = """
+:root{
+  --bg:#f4f6f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--border:#dbe3ec;
+  --purple:#6d28d9;--purple-dark:#5b21b6;--red:#dc2626;--gray-ans:#64748b;
+  --reading:#2563eb;--reading-bg:#eff6ff;
+  --listening:#16a34a;--listening-bg:#f0fdf4;
+  --writing:#ea580c;--writing-bg:#fff7ed;
+  --speaking:#9333ea;--speaking-bg:#faf5ff;
+  --gv:#e11d48;--gv-bg:#fff1f2;
+}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:68rem;margin:auto;padding:1rem;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--reading);text-decoration:none}a:hover{text-decoration:underline}
+nav{display:flex;gap:.75rem 1.1rem;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+nav a{font-weight:600}nav span{color:var(--muted);font-size:.92rem;margin-left:auto}
+@media(max-width:640px){nav span{margin-left:0}}
+h1{font-size:1.6rem;margin:.5rem 0 1rem}
+h2{font-size:1.15rem;margin:1.2rem 0 .5rem;display:flex;align-items:center;gap:.5rem}
+input,textarea,select,button{font:inherit;padding:.6rem .75rem;max-width:100%;border-radius:8px}
+input,textarea,select{border:1px solid var(--border);background:#fff}
+textarea{width:100%}
+button{background:var(--reading);color:#fff;border:0;cursor:pointer;font-weight:600;min-height:42px;transition:opacity .15s}
+button:hover{opacity:.92}
+li,.first{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem .95rem;margin:.45rem 0}
+li.move{cursor:grab;user-select:none}
+.ok{border-left:6px solid #16a34a;background:#f0fdf4}.no{border-left:6px solid #dc2626;background:#fef2f2}
+.skill-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .65rem;border-radius:999px;font-size:.82rem;font-weight:700}
+.sk-reading{background:var(--reading-bg);color:var(--reading);border:1px solid #bfdbfe}
+.sk-listening{background:var(--listening-bg);color:var(--listening);border:1px solid #bbf7d0}
+.sk-writing{background:var(--writing-bg);color:var(--writing);border:1px solid #fed7aa}
+.sk-speaking{background:var(--speaking-bg);color:var(--speaking);border:1px solid #e9d5ff}
+.sk-gv{background:var(--gv-bg);color:var(--gv);border:1px solid #fecdd3}
+.btn-purple{background:var(--purple)}.btn-purple:hover{background:var(--purple-dark)}
+.btn-finish{background:#0f172a}
+.aptis-bar{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;position:sticky;top:.5rem;z-index:20;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+.prog-wrap{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:.45rem 0 .65rem}
+.prog-fill{height:100%;width:0%;background:var(--red);transition:width .2s}
+.qnav{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.qdot{min-width:34px;height:34px;padding:0 .5rem;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--ink);font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.88rem}
+.qdot.ans{background:var(--gray-ans);color:#fff;border-color:var(--gray-ans)}
+.qdot.flag{outline:2px solid #f59e0b;outline-offset:1px}
+.qdot.cur{box-shadow:0 0 0 2px var(--purple)}
+.flag-btn{background:#fff;color:#b45309;border:1px solid #fcd34d;padding:.25rem .6rem;min-height:32px;font-size:.82rem;border-radius:6px}
+.flag-btn.active{background:#fef3c7;border-color:#f59e0b}
+"""
 
 def page(req, title, body):
     u = req.session.get("user")
@@ -85,7 +124,7 @@ def home(req: Request):
     rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
     items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>" for r in rows)
     note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
-    part2_html = f"{note}<h2>Reading Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+    part2_html = f"{note}<h2><span class='skill-pill sk-reading'>Reading</span> Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
     extra = reading_ai.render_home_sections(u, is_admin=is_admin) if "reading_ai" in globals() else ""
     return page(req, "Bài Reading", part2_html + extra)
 

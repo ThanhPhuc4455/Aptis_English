@@ -469,7 +469,15 @@ def validate_for_approve(part, topic, data):
     return ""
 
 def render_home_sections(user, is_admin=False):
-    html = ""
+    html = (
+        "<div class='card' style='display:flex;gap:.5rem;flex-wrap:wrap;align-items:center'>"
+        "<span class='skill-pill sk-reading'>Reading (35p)</span>"
+        "<span class='skill-pill sk-listening'>Listening (40p • sắp mở)</span>"
+        "<span class='skill-pill sk-writing'>Writing (50p • sắp mở)</span>"
+        "<span class='skill-pill sk-speaking'>Speaking (12p • sắp mở)</span>"
+        "<span class='skill-pill sk-gv'>Grammar &amp; Vocabulary (25p • sắp mở)</span>"
+        "</div>"
+    )
     for part in (1, 3, 4):
         rows = q(
             "SELECT e.id, e.topic, (SELECT MAX(score)||'/'||total FROM exam_results WHERE user=? AND exam_id=e.id) best "
@@ -481,7 +489,7 @@ def render_home_sections(user, is_admin=False):
             f"{('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>"
             for r in rows
         )
-        html += f"<h2>Reading {escape(READING_PART_NAMES[part])}</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+        html += f"<h2><span class='skill-pill sk-reading'>Reading</span> {escape(READING_PART_NAMES[part])}</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
     return html
 
 def render_admin_sections():
@@ -933,14 +941,35 @@ def do_exam(req: Request, i: int):
     row, data = _get_exam(req, i)
     part = row["part"]
     banner = f"<p class='warn'>Chế độ xem cấu trúc đề (Admin) — <a href='/admin/exam/{i}'>Sửa bài này</a></p>" if is_admin else ""
-    body = f"{banner}<p class='badge'>Reading {escape(READING_PART_NAMES[part])}</p><form method='post'>"
+    q_count = 5 if part == 1 else 7
+    exam_bar = ""
+    if not is_admin:
+        dots = "".join(f"<button type='button' class='qdot' data-qnav='{idx}' onclick='jumpQ({idx})'>{idx+1}</button>" for idx in range(q_count))
+        exam_bar = (
+            "<div class='aptis-bar'>"
+            "<div style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap'>"
+            "<span class='skill-pill sk-reading'>Reading • Part " + str(part) + "</span>"
+            "<span id='progTxt' style='font-weight:700;font-size:.9rem'>Đã làm: 0/" + str(q_count) + "</span>"
+            "<span id='timerBox' style='font-family:monospace;font-weight:700;background:#f1f5f9;padding:.25rem .6rem;border-radius:6px'>35:00</span>"
+            "</div>"
+            "<div class='prog-wrap'><div class='prog-fill' id='progFill'></div></div>"
+            "<div class='qnav' id='qNav'>" + dots + "</div>"
+            "</div>"
+        )
+    body = f"{banner}{exam_bar}<p class='badge'>Reading {escape(READING_PART_NAMES[part])}</p><form method='post' id='examForm'>"
+    flag_btn = lambda idx: "" if is_admin else f"<button type='button' class='flag-btn' data-flag='{idx}' onclick='toggleFlag({idx})'>⚑ Đánh dấu</button>"
     if part == 1:
         for idx, item in enumerate(data["questions"]):
             opts = "".join(
                 f"<label class='opt'><input type='radio' name='q{idx}' value='{j}' required> <span>{chr(65+j)}. {escape(o)}</span></label>"
                 for j, o in enumerate(item["options"])
             )
-            body += f"<div class='card'><p><strong>Câu {idx+1}:</strong> {escape(item['prompt'])}</p>{opts}</div>"
+            body += (
+                f"<div class='card' data-qcard='{idx}'>"
+                f"<div style='display:flex;justify-content:space-between;align-items:center;gap:.5rem'>"
+                f"<strong>Câu {idx+1}:</strong>{flag_btn(idx)}</div>"
+                f"<p>{escape(item['prompt'])}</p>{opts}</div>"
+            )
     elif part == 3:
         people_html = "".join(
             f"<div class='card'><strong>{chr(65+idx)}. {escape(p['name'])}</strong><p style='white-space:pre-wrap'>{escape(p['text'])}</p></div>"
@@ -950,7 +979,10 @@ def do_exam(req: Request, i: int):
         opts = "".join(f"<option value='{j}'>{chr(65+j)}. {escape(p['name'])}</option>" for j, p in enumerate(data["people"]))
         for idx, item in enumerate(data["questions"]):
             qs_html += (
-                f"<div class='card'><p><strong>Câu {idx+1}:</strong> {escape(item['prompt'])}</p>"
+                f"<div class='card' data-qcard='{idx}'>"
+                f"<div style='display:flex;justify-content:space-between;align-items:center;gap:.5rem'>"
+                f"<strong>Câu {idx+1}:</strong>{flag_btn(idx)}</div>"
+                f"<p>{escape(item['prompt'])}</p>"
                 f"<select name='q{idx}' required><option value=''>-- Chọn người --</option>{opts}</select></div>"
             )
         body += f"<div class='grid2'><div>{people_html}</div><div>{qs_html}</div></div>"
@@ -960,11 +992,66 @@ def do_exam(req: Request, i: int):
         paras = ""
         for idx, p in enumerate(data["paragraphs"]):
             paras += (
-                f"<div class='card'><p><strong>Đoạn {idx+1}:</strong></p><p style='white-space:pre-wrap'>{escape(p)}</p>"
+                f"<div class='card' data-qcard='{idx}'>"
+                f"<div style='display:flex;justify-content:space-between;align-items:center;gap:.5rem'>"
+                f"<strong>Đoạn {idx+1}:</strong>{flag_btn(idx)}</div>"
+                f"<p style='white-space:pre-wrap'>{escape(p)}</p>"
                 f"<select name='q{idx}' required><option value=''>-- Chọn tiêu đề --</option>{opts}</select></div>"
             )
-        body += f"<div class='card sticky'><strong>Danh sách tiêu đề:</strong><ul style='margin:.4rem 0;padding-left:1.2rem'>{heads}</ul></div>{paras}"
-    body += ("</form>" if is_admin else "<button>Nộp bài</button></form>")
+        body += f"<div class='card'><strong>Danh sách tiêu đề:</strong><ul style='margin:.4rem 0;padding-left:1.2rem'>{heads}</ul></div>{paras}"
+    if is_admin:
+        body += "</form>"
+    else:
+        body += (
+            "<div class='row' style='margin-top:1rem'>"
+            "<button type='button' class='btn-purple' onclick='stepQ(-1)'>← Previous</button>"
+            "<button type='button' class='btn-purple' onclick='stepQ(1)'>Next →</button>"
+            "<button class='btn-finish'>Finish / Nộp bài</button>"
+            "</div></form>"
+            f"""<script>
+            (function(){{
+              const total = {q_count};
+              let cur = 0;
+              function updateProgress(){{
+                let done = 0;
+                for(let i=0;i<total;i++){{
+                  const radios = document.querySelectorAll("input[name='q"+i+"']");
+                  const sel = document.querySelector("select[name='q"+i+"']");
+                  const answered = radios.length ? [...radios].some(r=>r.checked) : (sel && sel.value !== "");
+                  if(answered) done++;
+                  const dot = document.querySelector("[data-qnav='"+i+"']");
+                  if(dot) dot.classList.toggle("ans", answered);
+                }}
+                document.getElementById("progTxt").textContent = "Đã làm: " + done + "/" + total;
+                document.getElementById("progFill").style.width = Math.round(done * 100 / total) + "%";
+              }}
+              window.jumpQ = function(idx){{
+                cur = Math.max(0, Math.min(total - 1, idx));
+                document.querySelectorAll(".qdot").forEach((d,k)=>d.classList.toggle("cur", k===cur));
+                const card = document.querySelector("[data-qcard='"+cur+"']");
+                if(card) card.scrollIntoView({{behavior:"smooth", block:"center"}});
+              }};
+              window.stepQ = function(delta){{ jumpQ(cur + delta); }};
+              window.toggleFlag = function(idx){{
+                const dot = document.querySelector("[data-qnav='"+idx+"']");
+                const btn = document.querySelector("[data-flag='"+idx+"']");
+                const on = dot ? dot.classList.toggle("flag") : false;
+                if(btn) btn.classList.toggle("active", on);
+              }};
+              document.getElementById("examForm").addEventListener("change", updateProgress);
+              let sec = 35 * 60;
+              setInterval(()=>{{
+                if(sec > 0) sec--;
+                const m = String(Math.floor(sec/60)).padStart(2,"0");
+                const s = String(sec%60).padStart(2,"0");
+                const tb = document.getElementById("timerBox");
+                if(tb) tb.textContent = m + ":" + s;
+              }}, 1000);
+              jumpQ(0);
+              updateProgress();
+            }})();
+            </script>"""
+        )
     return main.page(req, row["topic"], body)
 
 @app.post("/exam/{i}")
