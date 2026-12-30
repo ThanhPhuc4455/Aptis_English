@@ -148,7 +148,7 @@ def read_file(name, data):
         return "\n".join(p.text for p in Document(io.BytesIO(data)).paragraphs)
     if name.endswith(".pdf"):
         import fitz
-        return "\n".join(p.get_text() for p in fitz.open(stream=data, filetype="pdf"))
+        return "\n".join(p.get_text(sort=True) for p in fitz.open(stream=data, filetype="pdf"))
     if name.endswith(".txt"):
         return data.decode("utf-8-sig")
     raise HTTPException(400, "Chỉ nhận .docx, .pdf (có chữ) hoặc .txt")

@@ -154,7 +154,7 @@ def _parse_part3_qa(qa_lines, people):
     buf = []
 
     for l in lines:
-        if re.match(r"^(?:No\.?\s+)?Question\s+Answer$", l, re.I):
+        if re.match(r"^(?:No\.?\s*)?(?:Question|Answer)$", l, re.I) or re.match(r"^(?:No\.?\s+)?Question\s+Answer$", l, re.I):
             continue
 
         # Style 2: Question -> / => / -> Person
@@ -210,7 +210,8 @@ def _parse_part3_qa(qa_lines, people):
 
 def parse_part3_text(text):
     """Tách nhiều đề Reading Part 3 (ĐỀ N, 4 người, câu hỏi & đáp án)."""
-    text = re.sub(r"(?im)^Tổng hợp .*?Page\s+\d+\s+of\s+\d+\s*$", "", text)
+    text = re.sub(r"(?im)^Tổng hợp .*?\(Matching Opinions\).*$", "", text)
+    text = re.sub(r"(?im)^Page\s+\d+\s+of\s+\d+\s*$", "", text)
     header_re = re.compile(r"(?im)^\s*ĐỀ\s+\d+\s*(?:[:.\-]\s*(.+?))?\s*$")
     matches = list(header_re.finditer(text))
     if not matches:
@@ -252,7 +253,7 @@ def parse_part3_text(text):
             if not in_qa and len(people) == 4:
                 names_alt = "|".join(re.escape(p["name"]) for p in people)
                 if (
-                    re.match(r"(?i)^(?:No\.?\s+)?Question\s+Answer$", l)
+                    re.match(r"(?i)^(?:No\.?\s+)?Question(?:\s+Answer)?$", l)
                     or re.match(rf"(?i)^[●•\-\*\s]*(?:{names_alt})\s*$", l)
                     or re.match(r"^(?:[●•\-\*]|\d+[.)])\s*Who\b", l, re.I)
                     or re.search(r"(?:→|=>|->)", l)
