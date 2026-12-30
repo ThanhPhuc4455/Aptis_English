@@ -365,15 +365,20 @@ def parse_part1_text(text):
     import random
     de_re = re.compile(r"ĐỀ\s*(\d+)\s*:\s*", re.I)
     matches = list(de_re.finditer(text))
-    if not matches:
-        return []
     blocks = []
-    for idx, m in enumerate(matches):
-        start = m.end()
-        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
-        body = text[start:end].strip()
-        if body:
-            blocks.append((f"Part 1 - Đề {m.group(1)}", body))
+    if matches:
+        for idx, m in enumerate(matches):
+            start = m.end()
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+            body = text[start:end].strip()
+            if body:
+                blocks.append((f"Part 1 - Đề {m.group(1)}", body))
+    else:
+        single_gaps = _extract_part1_paren_gaps(text)
+        if len(single_gaps) >= 3:
+            first_line = next((l.strip().rstrip(",:.") for l in text.splitlines() if l.strip()), "Bài mới")
+            topic = f"Part 1 - {first_line[:40]}"
+            blocks.append((topic, text.strip()))
     if not blocks:
         return []
 
