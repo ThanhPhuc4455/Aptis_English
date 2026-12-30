@@ -1,0 +1,3764 @@
+{
+  "exams": [
+    {
+      "topic": "Grammar & Vocab Đề 01",
+      "grammar": [
+        {
+          "prompt": "You ___ to eat more vegetables if you want to be thin.",
+          "options": [
+            "must",
+            "should",
+            "ought"
+          ],
+          "answer": 2,
+          "vi": "Bạn nên ăn nhiều rau hơn nếu muốn gầy.",
+          "explain": "Có sẵn “to eat” nên dùng ought to + V; should không đi với to."
+        },
+        {
+          "prompt": "I hadn’t watched a French-language film ___ yesterday.",
+          "options": [
+            "until",
+            "since",
+            "for"
+          ],
+          "answer": 0,
+          "vi": "Mãi đến hôm qua tôi mới xem một bộ phim tiếng Pháp.",
+          "explain": "hadn’t … until: mãi đến khi."
+        },
+        {
+          "prompt": "Before I visited my brother in Australia, I ___ the sea.",
+          "options": [
+            "did not see",
+            "had not seen",
+            "have not seen"
+          ],
+          "answer": 1,
+          "vi": "Trước khi thăm anh trai ở Úc, tôi chưa từng thấy biển.",
+          "explain": "Quá khứ hoàn thành: xảy ra trước một mốc trong quá khứ."
+        },
+        {
+          "prompt": "I wish I ___ biology at university so that I would know all the plants’ names.",
+          "options": [
+            "studied",
+            "have studied",
+            "had studied"
+          ],
+          "answer": 2,
+          "vi": "Giá mà hồi đại học tôi đã học sinh học để biết tên các loài cây.",
+          "explain": "I wish + had V3: tiếc nuối chuyện quá khứ."
+        },
+        {
+          "prompt": "I haven’t got ___ time to watch TV tonight.",
+          "options": [
+            "much",
+            "plenty of",
+            "enough"
+          ],
+          "answer": 2,
+          "vi": "Tối nay tôi không có đủ thời gian để xem TV.",
+          "explain": "haven’t got enough là cách dùng tự nhiên; plenty of không dùng trong câu phủ định."
+        },
+        {
+          "prompt": "He has ___ the bus to work every day for the past 10 years.",
+          "options": [
+            "taken",
+            "taking",
+            "take"
+          ],
+          "answer": 0,
+          "vi": "Suốt 10 năm qua ngày nào anh ấy cũng đi xe buýt đi làm.",
+          "explain": "Hiện tại hoàn thành has + V3 với for the past 10 years."
+        },
+        {
+          "prompt": "She ___ six South African countries last year.",
+          "options": [
+            "travels",
+            "visited",
+            "visiting"
+          ],
+          "answer": 1,
+          "vi": "Năm ngoái cô ấy đã đến thăm sáu quốc gia Nam Phi.",
+          "explain": "last year → quá khứ đơn."
+        },
+        {
+          "prompt": "He ___ have been at the party because he is on holiday with family.",
+          "options": [
+            "can’t",
+            "mustn’t",
+            "shouldn’t"
+          ],
+          "answer": 0,
+          "vi": "Anh ấy không thể đã ở bữa tiệc vì đang đi nghỉ cùng gia đình.",
+          "explain": "can’t have + V3: chắc chắn không thể đã xảy ra."
+        },
+        {
+          "prompt": "Would you ___ to visit my school tomorrow?",
+          "options": [
+            "like",
+            "liking",
+            "liked"
+          ],
+          "answer": 0,
+          "vi": "Ngày mai bạn có muốn đến thăm trường tôi không?",
+          "explain": "Would you like to + V: lời mời lịch sự."
+        },
+        {
+          "prompt": "What time ___ she going to the park tomorrow?",
+          "options": [
+            "does",
+            "is",
+            "will"
+          ],
+          "answer": 1,
+          "vi": "Ngày mai mấy giờ cô ấy đi công viên?",
+          "explain": "Hiện tại tiếp diễn / be going to: dùng is."
+        },
+        {
+          "prompt": "Which house ___ you decide to buy?",
+          "options": [
+            "did",
+            "do",
+            "have"
+          ],
+          "answer": 0,
+          "vi": "Bạn đã quyết định mua căn nhà nào?",
+          "explain": "Quyết định đã xảy ra → did."
+        },
+        {
+          "prompt": "She walks ___ dog every day before work.",
+          "options": [
+            "the",
+            "a",
+            "her"
+          ],
+          "answer": 2,
+          "vi": "Cô ấy dắt chó của mình đi dạo mỗi ngày trước giờ làm.",
+          "explain": "Tính từ sở hữu: her dog."
+        },
+        {
+          "prompt": "Please place the chair ___ the table.",
+          "options": [
+            "next to",
+            "next",
+            "next with"
+          ],
+          "answer": 0,
+          "vi": "Làm ơn đặt cái ghế cạnh cái bàn.",
+          "explain": "next to = bên cạnh."
+        },
+        {
+          "prompt": "Could you speak more ___, please?",
+          "options": [
+            "slow",
+            "slowly",
+            "slower"
+          ],
+          "answer": 1,
+          "vi": "Bạn có thể nói chậm hơn được không?",
+          "explain": "more slowly là dạng chuẩn; more slower là sai."
+        },
+        {
+          "prompt": "He looks tired. He ___ have travelled very far.",
+          "options": [
+            "must",
+            "might",
+            "could"
+          ],
+          "answer": 0,
+          "vi": "Anh ấy trông mệt. Chắc anh ấy đã đi rất xa.",
+          "explain": "must have + V3: suy luận chắc chắn."
+        },
+        {
+          "prompt": "You ___ walk here. It is dangerous.",
+          "options": [
+            "can’t",
+            "shouldn’t",
+            "mustn’t"
+          ],
+          "answer": 2,
+          "vi": "Bạn không được đi bộ ở đây. Nó nguy hiểm.",
+          "explain": "mustn’t: cấm đoán mạnh vì nguy hiểm."
+        },
+        {
+          "prompt": "We went out ___ we got dressed.",
+          "options": [
+            "after",
+            "after that",
+            "afterwards"
+          ],
+          "answer": 0,
+          "vi": "Chúng tôi ra ngoài sau khi đã mặc quần áo.",
+          "explain": "after là liên từ, nối với mệnh đề."
+        },
+        {
+          "prompt": "If I hadn’t gone to the meeting yesterday, I ___ the new manager.",
+          "options": [
+            "wouldn’t meet",
+            "would not have met",
+            "might not meet"
+          ],
+          "answer": 1,
+          "vi": "Nếu hôm qua tôi không đi họp thì tôi đã không gặp quản lý mới.",
+          "explain": "Điều kiện loại 3: If + had V3, would have V3."
+        },
+        {
+          "prompt": "My brother ___ got blue eyes.",
+          "options": [
+            "has",
+            "have",
+            "having"
+          ],
+          "answer": 0,
+          "vi": "Anh trai tôi có đôi mắt xanh.",
+          "explain": "Ngôi thứ ba số ít: has got."
+        },
+        {
+          "prompt": "The sky ___ turning darker when the travellers came in sight of the hotel.",
+          "options": [
+            "had been",
+            "has been",
+            "was"
+          ],
+          "answer": 2,
+          "vi": "Bầu trời đang tối dần khi những du khách nhìn thấy khách sạn.",
+          "explain": "Quá khứ tiếp diễn: was turning."
+        },
+        {
+          "prompt": "If we ___ others for directions, we would not have been hopelessly lost now.",
+          "options": [
+            "asked",
+            "had asked",
+            "have asked"
+          ],
+          "answer": 1,
+          "vi": "Nếu chúng tôi đã hỏi người khác đường đi thì giờ đã không bị lạc.",
+          "explain": "Hỗn hợp: If + had V3, would (not) be (hiện tại)."
+        },
+        {
+          "prompt": "You won’t have finished work before 4pm, ___ you?",
+          "options": [
+            "will",
+            "won’t",
+            "do"
+          ],
+          "answer": 0,
+          "vi": "Bạn sẽ chưa làm xong việc trước 4 giờ chiều, đúng không?",
+          "explain": "Vế phủ định → đuôi khẳng định: will you?"
+        },
+        {
+          "prompt": "In my youth, I ___ often wake up at 6am.",
+          "options": [
+            "used to",
+            "would",
+            "may"
+          ],
+          "answer": 1,
+          "vi": "Thời trẻ, tôi thường thức dậy lúc 6 giờ sáng.",
+          "explain": "would diễn tả thói quen quá khứ, đứng trước often."
+        },
+        {
+          "prompt": "Fred told me he ___ asleep in the theatre the last time he went.",
+          "options": [
+            "has been falling",
+            "had fallen",
+            "has fallen"
+          ],
+          "answer": 1,
+          "vi": "Fred kể với tôi rằng lần gần nhất đi xem ở rạp anh ấy đã ngủ gật.",
+          "explain": "Câu gián tiếp: việc xảy ra trước lúc kể → had V3."
+        },
+        {
+          "prompt": "There is no point in asking for the book, he ___ read it yet.",
+          "options": [
+            "will not have",
+            "would not have",
+            "might not have"
+          ],
+          "answer": 0,
+          "vi": "Hỏi mượn cuốn sách cũng vô ích, chắc anh ấy vẫn chưa đọc nó.",
+          "explain": "won’t have + V3: phỏng đoán chắc chắn ở hiện tại."
+        }
+      ],
+      "vocab": [
+        {
+          "exam_no": 1,
+          "q_no": 26,
+          "type": "y",
+          "title": "Câu 26 – Từ đồng nghĩa",
+          "rows": [
+            {
+              "q": "Reduce = ___",
+              "a": "cut",
+              "v": "Reduce: giảm"
+            },
+            {
+              "q": "Protect = ___",
+              "a": "save",
+              "v": "Protect: bảo vệ"
+            },
+            {
+              "q": "Tell = ___",
+              "a": "say",
+              "v": "Tell: nói"
+            },
+            {
+              "q": "Meet = ___",
+              "a": "welcome",
+              "v": "Meet: đón tiếp"
+            },
+            {
+              "q": "Think = ___",
+              "a": "believe",
+              "v": "Think: tin rằng"
+            }
+          ],
+          "bank": [
+            "begin",
+            "believe",
+            "bring together",
+            "choose",
+            "cut",
+            "end",
+            "save",
+            "say",
+            "teach",
+            "welcome"
+          ]
+        },
+        {
+          "exam_no": 1,
+          "q_no": 27,
+          "type": "d",
+          "title": "Câu 27 – Định nghĩa",
+          "rows": [
+            {
+              "q": "To suddenly feel scared or worried = ___",
+              "a": "panic",
+              "v": "panic: hoảng sợ"
+            },
+            {
+              "q": "To decide to leave a job = ___",
+              "a": "resign",
+              "v": "resign: từ chức"
+            },
+            {
+              "q": "To say something nice about someone or their achievement = ___",
+              "a": "praise",
+              "v": "praise: khen ngợi"
+            },
+            {
+              "q": "To move quietly so no one notices = ___",
+              "a": "creep",
+              "v": "creep: rón rén"
+            },
+            {
+              "q": "To make a short, sharp noise = ___",
+              "a": "click",
+              "v": "click: kêu tách"
+            }
+          ],
+          "bank": [
+            "assist",
+            "click",
+            "creep",
+            "panic",
+            "permit",
+            "praise",
+            "progress",
+            "relax",
+            "resign",
+            "sail"
+          ]
+        },
+        {
+          "exam_no": 1,
+          "q_no": 28,
+          "type": "s",
+          "title": "Câu 28 – Hoàn thành câu",
+          "rows": [
+            {
+              "q": "The ___ did not ring, so I was late for school.",
+              "a": "alarm",
+              "v": "Chuông báo thức không reo nên tôi đi học muộn."
+            },
+            {
+              "q": "He was in the ___, so he didn’t hear the phone.",
+              "a": "shower",
+              "v": "Anh ấy đang tắm nên không nghe thấy điện thoại."
+            },
+            {
+              "q": "What did you have for ___ in the morning?",
+              "a": "breakfast",
+              "v": "Sáng nay bạn đã ăn gì cho bữa sáng?"
+            },
+            {
+              "q": "The wooden ___ separates the garden from the road.",
+              "a": "fence",
+              "v": "Hàng rào gỗ ngăn cách khu vườn với con đường."
+            },
+            {
+              "q": "The street goes straight up a ___ and leads to a busy road.",
+              "a": "hill",
+              "v": "Con phố đi thẳng lên một ngọn đồi và dẫn tới một con đường đông đúc."
+            }
+          ],
+          "bank": [
+            "alarm",
+            "breakfast",
+            "fence",
+            "frequent",
+            "generous",
+            "genuine",
+            "hill",
+            "prominent",
+            "shower",
+            "tense"
+          ]
+        },
+        {
+          "exam_no": 1,
+          "q_no": 29,
+          "type": "s",
+          "title": "Câu 29 – Hoàn thành câu",
+          "rows": [
+            {
+              "q": "The meeting is ___ as no one could agree.",
+              "a": "tense",
+              "v": "Cuộc họp căng thẳng vì không ai đồng ý được với nhau."
+            },
+            {
+              "q": "She is willing to share with others because she is a ___ person.",
+              "a": "generous",
+              "v": "Cô ấy sẵn lòng chia sẻ vì là người hào phóng."
+            },
+            {
+              "q": "In winter, showers are ___ and heavy.",
+              "a": "frequent",
+              "v": "Vào mùa đông, mưa rào xảy ra thường xuyên và nặng hạt."
+            },
+            {
+              "q": "After careful examination, the examiner confirmed the painting is ___.",
+              "a": "genuine",
+              "v": "Sau khi kiểm tra kỹ, giám định viên xác nhận bức tranh là thật."
+            },
+            {
+              "q": "Everyone joined to hear the speech from the ___ politician.",
+              "a": "prominent",
+              "v": "Mọi người cùng đến nghe bài phát biểu của chính trị gia nổi tiếng."
+            }
+          ],
+          "bank": [
+            "alarm",
+            "breakfast",
+            "fence",
+            "frequent",
+            "generous",
+            "genuine",
+            "hill",
+            "prominent",
+            "shower",
+            "tense"
+          ]
+        },
+        {
+          "exam_no": 1,
+          "q_no": 30,
+          "type": "c",
+          "title": "Câu 30 – Kết hợp từ",
+          "rows": [
+            {
+              "q": "Census + ___",
+              "a": "data",
+              "v": "Census data: dữ liệu điều tra dân số"
+            },
+            {
+              "q": "Reed + ___",
+              "a": "beds",
+              "v": "Reed beds: bãi lau sậy"
+            },
+            {
+              "q": "Pasta + ___",
+              "a": "dishes",
+              "v": "Pasta dishes: các món mì ống"
+            },
+            {
+              "q": "Saddle + ___",
+              "a": "bags",
+              "v": "Saddle bags: túi yên ngựa"
+            },
+            {
+              "q": "Trench + ___",
+              "a": "coat",
+              "v": "Trench coat: áo khoác măng tô"
+            }
+          ],
+          "bank": [
+            "bags",
+            "beds",
+            "behavior",
+            "boundary",
+            "coat",
+            "data",
+            "dishes",
+            "future",
+            "income",
+            "memory"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Grammar & Vocab Đề 02",
+      "grammar": [
+        {
+          "prompt": "He didn’t ___ me yesterday.",
+          "options": [
+            "calling",
+            "call",
+            "called"
+          ],
+          "answer": 1,
+          "vi": "Hôm qua anh ấy đã không gọi cho tôi.",
+          "explain": "Sau didn’t dùng động từ nguyên mẫu."
+        },
+        {
+          "prompt": "___ time did you go to sleep last night?",
+          "options": [
+            "What",
+            "Which",
+            "When"
+          ],
+          "answer": 0,
+          "vi": "Tối qua bạn đi ngủ lúc mấy giờ?",
+          "explain": "What time là cụm hỏi giờ."
+        },
+        {
+          "prompt": "He isn’t at work today, ___ he?",
+          "options": [
+            "is",
+            "isn’t",
+            "does"
+          ],
+          "answer": 0,
+          "vi": "Hôm nay anh ấy không đi làm, đúng không?",
+          "explain": "Vế phủ định → đuôi khẳng định: is he?"
+        },
+        {
+          "prompt": "___ do you start the work?",
+          "options": [
+            "When",
+            "What",
+            "Which"
+          ],
+          "answer": 0,
+          "vi": "Khi nào bạn bắt đầu làm việc?",
+          "explain": "When hỏi thời điểm."
+        },
+        {
+          "prompt": "___ did you start working at this company?",
+          "options": [
+            "Which",
+            "What",
+            "When"
+          ],
+          "answer": 2,
+          "vi": "Bạn bắt đầu làm ở công ty này từ khi nào?",
+          "explain": "When hỏi thời điểm bắt đầu."
+        },
+        {
+          "prompt": "He ___ to work here, but he left 5 years ago.",
+          "options": [
+            "has used",
+            "used",
+            "use"
+          ],
+          "answer": 1,
+          "vi": "Trước đây anh ấy làm việc ở đây, nhưng đã nghỉ cách đây 5 năm.",
+          "explain": "used to + V: việc đúng trong quá khứ, nay không còn."
+        },
+        {
+          "prompt": "___ children tend to be noisy, these are the quietest I have known.",
+          "options": [
+            "However",
+            "Although",
+            "Despite"
+          ],
+          "answer": 1,
+          "vi": "Dù trẻ con thường ồn ào, những đứa này là yên lặng nhất tôi từng biết.",
+          "explain": "Although + mệnh đề đầy đủ; despite cần danh từ hoặc V-ing."
+        },
+        {
+          "prompt": "No one congratulated him on the success, ___ they?",
+          "options": [
+            "did",
+            "didn’t",
+            "were"
+          ],
+          "answer": 0,
+          "vi": "Không ai chúc mừng anh ấy thành công, đúng không?",
+          "explain": "No one mang nghĩa phủ định → đuôi khẳng định: did they?"
+        },
+        {
+          "prompt": "If he ___ more attention, he would not have made that mistake.",
+          "options": [
+            "paid",
+            "has paid",
+            "had paid"
+          ],
+          "answer": 2,
+          "vi": "Nếu anh ấy chú ý hơn thì đã không mắc lỗi đó.",
+          "explain": "Điều kiện loại 3: If + had V3, would have V3."
+        },
+        {
+          "prompt": "When the ambulance arrived, he ___ already recovered.",
+          "options": [
+            "had",
+            "has",
+            "was"
+          ],
+          "answer": 0,
+          "vi": "Khi xe cứu thương đến, anh ấy đã hồi phục rồi.",
+          "explain": "Quá khứ hoàn thành: hồi phục trước khi xe đến."
+        },
+        {
+          "prompt": "I’m not certain to ___ I should address.",
+          "options": [
+            "who",
+            "whose",
+            "whom"
+          ],
+          "answer": 2,
+          "vi": "Tôi không chắc mình nên gửi/xưng hô với ai.",
+          "explain": "to whom: tân ngữ đứng sau giới từ."
+        },
+        {
+          "prompt": "By the last day of the competition, the school ___ three prizes.",
+          "options": [
+            "has won",
+            "had won",
+            "won"
+          ],
+          "answer": 1,
+          "vi": "Đến ngày cuối cuộc thi, trường đã giành được ba giải.",
+          "explain": "By + mốc quá khứ → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "___ the illness, she still wants to go to the concert.",
+          "options": [
+            "Although",
+            "However",
+            "Despite"
+          ],
+          "answer": 2,
+          "vi": "Dù bị bệnh, cô ấy vẫn muốn đi xem hòa nhạc.",
+          "explain": "Despite + danh từ (the illness)."
+        },
+        {
+          "prompt": "She got a better job ___ the terrible reference her boss gave her.",
+          "options": [
+            "although",
+            "in spite of",
+            "despite"
+          ],
+          "answer": 1,
+          "vi": "Cô ấy có việc tốt hơn dù sếp đã viết thư giới thiệu rất tệ.",
+          "explain": "Sau chỗ trống là cụm danh từ. Lưu ý: despite cũng đúng ngữ pháp, nhưng key chọn in spite of."
+        },
+        {
+          "prompt": "He got paid ___ than I do.",
+          "options": [
+            "little",
+            "less",
+            "fewer"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy được trả ít hơn tôi.",
+          "explain": "less là dạng so sánh của little."
+        },
+        {
+          "prompt": "I ___ I hadn’t spoken to her in such a mean way.",
+          "options": [
+            "think",
+            "hope",
+            "wish"
+          ],
+          "answer": 2,
+          "vi": "Giá mà tôi đã không nói chuyện với cô ấy một cách tệ như vậy.",
+          "explain": "I wish + had V3: hối tiếc chuyện quá khứ."
+        },
+        {
+          "prompt": "I really ___ to go home.",
+          "options": [
+            "must",
+            "should",
+            "ought"
+          ],
+          "answer": 2,
+          "vi": "Tôi thật sự nên về nhà.",
+          "explain": "Có sẵn “to go” nên dùng ought to."
+        },
+        {
+          "prompt": "I’m still hungry, even ___ having eaten a hamburger.",
+          "options": [
+            "after",
+            "before",
+            "despite"
+          ],
+          "answer": 0,
+          "vi": "Tôi vẫn đói dù đã ăn hamburger rồi.",
+          "explain": "even after having eaten: sau khi đã ăn."
+        },
+        {
+          "prompt": "For safety, you ___ wear a hat all the time.",
+          "options": [
+            "can",
+            "must",
+            "ought"
+          ],
+          "answer": 1,
+          "vi": "Vì an toàn, bạn phải đội mũ mọi lúc.",
+          "explain": "must: bắt buộc. Ought cần có “to”."
+        },
+        {
+          "prompt": "The bathroom looks nice. ___ you painted them?",
+          "options": [
+            "Did",
+            "Are",
+            "Have"
+          ],
+          "answer": 2,
+          "vi": "Phòng tắm trông đẹp quá. Bạn đã sơn chúng à?",
+          "explain": "Hiện tại hoàn thành: Have you painted…?"
+        },
+        {
+          "prompt": "If he ___ so enthusiastically, he wouldn’t have persuaded them to go.",
+          "options": [
+            "didn’t speak",
+            "hasn’t spoken",
+            "hadn’t spoken"
+          ],
+          "answer": 2,
+          "vi": "Nếu anh ấy không nói nhiệt tình như vậy thì đã không thuyết phục được họ đi.",
+          "explain": "Điều kiện loại 3 phủ định: If + hadn’t V3."
+        },
+        {
+          "prompt": "I ___ got time to speak to you now.",
+          "options": [
+            "didn’t",
+            "don’t",
+            "haven’t"
+          ],
+          "answer": 2,
+          "vi": "Bây giờ tôi không có thời gian nói chuyện với bạn.",
+          "explain": "haven’t got = don’t have."
+        },
+        {
+          "prompt": "He still had a lot of work, although he ___ since seven in the morning.",
+          "options": [
+            "had worked",
+            "worked",
+            "had been working"
+          ],
+          "answer": 2,
+          "vi": "Anh ấy vẫn còn nhiều việc dù đã làm từ bảy giờ sáng.",
+          "explain": "Quá khứ hoàn thành tiếp diễn, nhấn mạnh quá trình làm việc."
+        },
+        {
+          "prompt": "___, I couldn’t care less what he does.",
+          "options": [
+            "Honestly",
+            "Clearly",
+            "To put it frankly"
+          ],
+          "answer": 2,
+          "vi": "Nói thẳng ra, tôi chẳng quan tâm anh ta làm gì.",
+          "explain": "Theo key chọn To put it frankly (Honestly cũng khá tự nhiên)."
+        },
+        {
+          "prompt": "My brother ___ a cold.",
+          "options": [
+            "has",
+            "is",
+            "has been"
+          ],
+          "answer": 0,
+          "vi": "Anh trai tôi bị cảm.",
+          "explain": "has a cold = bị cảm."
+        }
+      ],
+      "vocab": [
+        {
+          "exam_no": 2,
+          "q_no": 26,
+          "type": "y",
+          "title": "Câu 26 – Từ đồng nghĩa",
+          "rows": [
+            {
+              "q": "Educate = ___",
+              "a": "teach",
+              "v": "Educate: dạy"
+            },
+            {
+              "q": "Finish = ___",
+              "a": "end",
+              "v": "Finish: kết thúc"
+            },
+            {
+              "q": "Start = ___",
+              "a": "begin",
+              "v": "Start: bắt đầu"
+            },
+            {
+              "q": "Select = ___",
+              "a": "choose",
+              "v": "Select: chọn"
+            },
+            {
+              "q": "Unite = ___",
+              "a": "bring together",
+              "v": "Unite: đoàn kết"
+            }
+          ],
+          "bank": [
+            "begin",
+            "believe",
+            "bring together",
+            "choose",
+            "cut",
+            "end",
+            "save",
+            "say",
+            "teach",
+            "welcome"
+          ]
+        },
+        {
+          "exam_no": 2,
+          "q_no": 27,
+          "type": "d",
+          "title": "Câu 27 – Định nghĩa",
+          "rows": [
+            {
+              "q": "To go forward = ___",
+              "a": "progress",
+              "v": "progress: tiến bộ"
+            },
+            {
+              "q": "To help someone = ___",
+              "a": "assist",
+              "v": "assist: hỗ trợ"
+            },
+            {
+              "q": "To allow something = ___",
+              "a": "permit",
+              "v": "permit: cho phép"
+            },
+            {
+              "q": "To rest = ___",
+              "a": "relax",
+              "v": "relax: thư giãn"
+            },
+            {
+              "q": "To travel by boat = ___",
+              "a": "sail",
+              "v": "sail: đi thuyền"
+            }
+          ],
+          "bank": [
+            "assist",
+            "click",
+            "creep",
+            "panic",
+            "permit",
+            "praise",
+            "progress",
+            "relax",
+            "resign",
+            "sail"
+          ]
+        },
+        {
+          "exam_no": 2,
+          "q_no": 28,
+          "type": "s",
+          "title": "Câu 28 – Hoàn thành câu",
+          "rows": [
+            {
+              "q": "The font is small, you can ___ to see it better.",
+              "a": "zoom in",
+              "v": "Phông chữ nhỏ, bạn có thể phóng to để xem rõ hơn."
+            },
+            {
+              "q": "We need to ___ the mistakes before more damage occurs.",
+              "a": "rectify",
+              "v": "Chúng ta cần sửa các sai sót trước khi thiệt hại lan rộng."
+            },
+            {
+              "q": "We should ___ the law when travelling abroad.",
+              "a": "obey",
+              "v": "Chúng ta nên tuân thủ luật pháp khi đi nước ngoài."
+            },
+            {
+              "q": "He would sometimes ___ what he says.",
+              "a": "contradict",
+              "v": "Đôi khi anh ấy tự mâu thuẫn với lời mình nói."
+            },
+            {
+              "q": "When you are tired, it is hard not to ___.",
+              "a": "yawn",
+              "v": "Khi mệt, thật khó để không ngáp."
+            }
+          ],
+          "bank": [
+            "alarm",
+            "breakfast",
+            "contradict",
+            "fence",
+            "hill",
+            "obey",
+            "rectify",
+            "shower",
+            "yawn",
+            "zoom in"
+          ]
+        },
+        {
+          "exam_no": 2,
+          "q_no": 29,
+          "type": "y",
+          "title": "Câu 29 – Từ tương đương",
+          "rows": [
+            {
+              "q": "Occupation = ___",
+              "a": "jobs",
+              "v": "Occupation: nghề nghiệp"
+            },
+            {
+              "q": "Paperwork = ___",
+              "a": "documents",
+              "v": "Paperwork: giấy tờ"
+            },
+            {
+              "q": "Welfare = ___",
+              "a": "health",
+              "v": "Welfare: phúc lợi"
+            },
+            {
+              "q": "Institution = ___",
+              "a": "agency",
+              "v": "Institution: tổ chức"
+            },
+            {
+              "q": "Altitude = ___",
+              "a": "height",
+              "v": "Altitude: độ cao"
+            }
+          ],
+          "bank": [
+            "agency",
+            "believe",
+            "cut",
+            "documents",
+            "health",
+            "height",
+            "jobs",
+            "save",
+            "say",
+            "welcome"
+          ]
+        },
+        {
+          "exam_no": 2,
+          "q_no": 30,
+          "type": "c",
+          "title": "Câu 30 – Kết hợp từ",
+          "rows": [
+            {
+              "q": "Foreseeable + ___",
+              "a": "future",
+              "v": "Foreseeable future: tương lai gần"
+            },
+            {
+              "q": "Fond + ___",
+              "a": "memory",
+              "v": "Fond memory: kỷ niệm đẹp"
+            },
+            {
+              "q": "Aggressive + ___",
+              "a": "behavior",
+              "v": "Aggressive behavior: hành vi hung hăng"
+            },
+            {
+              "q": "Aerial + ___",
+              "a": "boundary",
+              "v": "Aerial boundary: ranh giới trên không"
+            },
+            {
+              "q": "Disposable + ___",
+              "a": "income",
+              "v": "Disposable income: thu nhập khả dụng"
+            }
+          ],
+          "bank": [
+            "bags",
+            "beds",
+            "behavior",
+            "boundary",
+            "coat",
+            "data",
+            "dishes",
+            "future",
+            "income",
+            "memory"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Grammar & Vocab Đề 03",
+      "grammar": [
+        {
+          "prompt": "Where is ___ station?",
+          "options": [
+            "a",
+            "an",
+            "the"
+          ],
+          "answer": 2,
+          "vi": "Nhà ga ở đâu?",
+          "explain": "“the station”: nhà ga cụ thể mà hai người cùng biết."
+        },
+        {
+          "prompt": "My ___ house is near here.",
+          "options": [
+            "friend’s",
+            "friends",
+            "friend"
+          ],
+          "answer": 0,
+          "vi": "Nhà của bạn tôi ở gần đây.",
+          "explain": "Sở hữu cách: friend’s house."
+        },
+        {
+          "prompt": "I’m very busy, I ___ meet you.",
+          "options": [
+            "won’t",
+            "can’t",
+            "don’t"
+          ],
+          "answer": 1,
+          "vi": "Tôi rất bận, tôi không thể gặp bạn.",
+          "explain": "Quá bận nên không thể: can’t."
+        },
+        {
+          "prompt": "___ you go there last week?",
+          "options": [
+            "Do",
+            "Have",
+            "Did"
+          ],
+          "answer": 2,
+          "vi": "Tuần trước bạn có đến đó không?",
+          "explain": "last week → quá khứ đơn."
+        },
+        {
+          "prompt": "He ___ got a brother.",
+          "options": [
+            "had",
+            "have",
+            "has"
+          ],
+          "answer": 2,
+          "vi": "Anh ấy có một người anh/em trai.",
+          "explain": "has got với chủ ngữ ngôi thứ ba số ít."
+        },
+        {
+          "prompt": "Students listened carefully to a very ___ talk about nature.",
+          "options": [
+            "interesting",
+            "interested",
+            "interest"
+          ],
+          "answer": 0,
+          "vi": "Học sinh chăm chú nghe một bài nói rất thú vị về thiên nhiên.",
+          "explain": "Tính từ -ing mô tả bài nói (gây hứng thú)."
+        },
+        {
+          "prompt": "Do you have ___ work to do this week?",
+          "options": [
+            "many",
+            "much",
+            "some"
+          ],
+          "answer": 1,
+          "vi": "Tuần này bạn có nhiều việc phải làm không?",
+          "explain": "work không đếm được; câu hỏi dùng much."
+        },
+        {
+          "prompt": "You ___ keep some money in the bank.",
+          "options": [
+            "should",
+            "must",
+            "can"
+          ],
+          "answer": 0,
+          "vi": "Bạn nên giữ một ít tiền trong ngân hàng.",
+          "explain": "should: lời khuyên."
+        },
+        {
+          "prompt": "There is not ___ space in this room for a big table.",
+          "options": [
+            "much",
+            "a lot of",
+            "enough"
+          ],
+          "answer": 2,
+          "vi": "Phòng này không đủ chỗ cho một chiếc bàn lớn.",
+          "explain": "not enough space: không đủ chỗ."
+        },
+        {
+          "prompt": "When we were young, we ___ go swimming every summer.",
+          "options": [
+            "were used to",
+            "would",
+            "will"
+          ],
+          "answer": 1,
+          "vi": "Hồi nhỏ, mùa hè nào chúng tôi cũng đi bơi.",
+          "explain": "would chỉ thói quen quá khứ; were used to cần V-ing."
+        },
+        {
+          "prompt": "If you ___ the key, the engine will start.",
+          "options": [
+            "turn",
+            "turned",
+            "turns"
+          ],
+          "answer": 0,
+          "vi": "Nếu bạn xoay chìa khóa, động cơ sẽ nổ máy.",
+          "explain": "Điều kiện loại 1: If + hiện tại đơn, will + V."
+        },
+        {
+          "prompt": "When ___ you meeting your friends?",
+          "options": [
+            "is",
+            "do",
+            "are"
+          ],
+          "answer": 2,
+          "vi": "Khi nào bạn gặp bạn bè?",
+          "explain": "Hiện tại tiếp diễn chỉ kế hoạch."
+        },
+        {
+          "prompt": "He is saving money ___ buy clothes.",
+          "options": [
+            "for",
+            "in",
+            "to"
+          ],
+          "answer": 2,
+          "vi": "Anh ấy đang tiết kiệm tiền để mua quần áo.",
+          "explain": "to + V chỉ mục đích."
+        },
+        {
+          "prompt": "There are 30 bottles, that ___ to be enough for the meeting.",
+          "options": [
+            "should",
+            "ought",
+            "must"
+          ],
+          "answer": 1,
+          "vi": "Có 30 chai, như vậy chắc là đủ cho buổi họp.",
+          "explain": "Có sẵn “to be” nên dùng ought to (ước đoán hợp lý)."
+        },
+        {
+          "prompt": "When he was young, people often asked what career he ___ to follow.",
+          "options": [
+            "had wanted",
+            "wanted",
+            "had been wanting"
+          ],
+          "answer": 0,
+          "vi": "Hồi nhỏ, mọi người thường hỏi anh ấy muốn theo nghề gì.",
+          "explain": "Câu gián tiếp: mong muốn có từ trước → had wanted."
+        },
+        {
+          "prompt": "The train ___ by the time we got there.",
+          "options": [
+            "has left",
+            "left",
+            "had left"
+          ],
+          "answer": 2,
+          "vi": "Lúc chúng tôi đến nơi thì tàu đã rời đi.",
+          "explain": "by the time + quá khứ đơn → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "___ permission to go, he left the building.",
+          "options": [
+            "Given",
+            "Been given",
+            "Having been given"
+          ],
+          "answer": 1,
+          "vi": "Được cho phép đi, anh ấy rời khỏi tòa nhà.",
+          "explain": "Theo key chọn B, nhưng “Been given” đứng một mình không chuẩn ngữ pháp; thường dùng “Having been given” (C) hoặc “Given” (A). Nên hỏi lại thầy cô."
+        },
+        {
+          "prompt": "I ___ be the success I am now if my parents hadn’t helped.",
+          "options": [
+            "wouldn’t have been",
+            "wouldn’t be",
+            "won’t be"
+          ],
+          "answer": 1,
+          "vi": "Tôi sẽ không thành công như bây giờ nếu bố mẹ không giúp.",
+          "explain": "Hỗn hợp: If + had V3, would be (kết quả ở hiện tại: now)."
+        },
+        {
+          "prompt": "Don’t call them, they ___ home by now.",
+          "options": [
+            "will have left",
+            "had left",
+            "have left"
+          ],
+          "answer": 0,
+          "vi": "Đừng gọi họ, giờ này chắc họ đã rời nhà rồi.",
+          "explain": "Tương lai hoàn thành, phỏng đoán chắc chắn: by now."
+        },
+        {
+          "prompt": "Suddenly he realised he ___ at the wrong bus stop.",
+          "options": [
+            "had waited",
+            "has been waiting",
+            "had been waiting"
+          ],
+          "answer": 2,
+          "vi": "Đột nhiên anh nhận ra mình đã chờ nhầm trạm xe buýt.",
+          "explain": "Quá khứ hoàn thành tiếp diễn: chờ một lúc trước khi nhận ra."
+        },
+        {
+          "prompt": "I wish you ___ stop making that noise, it is irritating.",
+          "options": [
+            "should",
+            "would",
+            "will"
+          ],
+          "answer": 1,
+          "vi": "Ước gì bạn thôi gây tiếng ồn đó, nó thật khó chịu.",
+          "explain": "I wish + would + V: mong ai thôi hành vi gây khó chịu."
+        },
+        {
+          "prompt": "The building was old, it ___ more than 4000 years ago.",
+          "options": [
+            "was built",
+            "built",
+            "has built"
+          ],
+          "answer": 0,
+          "vi": "Tòa nhà rất cũ, nó được xây cách đây hơn 4000 năm.",
+          "explain": "Bị động quá khứ đơn, có “4000 years ago”."
+        },
+        {
+          "prompt": "Did you tell her that you ___ going to go out in the evening?",
+          "options": [
+            "will be",
+            "are",
+            "would be"
+          ],
+          "answer": 2,
+          "vi": "Bạn đã nói với cô ấy là tối nay bạn sẽ đi chơi chưa?",
+          "explain": "Câu gián tiếp: will be lùi thành would be."
+        },
+        {
+          "prompt": "If he had studied harder, he ___ a better job.",
+          "options": [
+            "would get",
+            "would have got",
+            "had got"
+          ],
+          "answer": 1,
+          "vi": "Nếu anh ấy học chăm hơn thì đã có công việc tốt hơn.",
+          "explain": "Điều kiện loại 3: If + had V3, would have V3."
+        },
+        {
+          "prompt": "The president ___ said to have been unhappy about the recent project.",
+          "options": [
+            "is",
+            "had",
+            "has"
+          ],
+          "answer": 0,
+          "vi": "Người ta nói tổng thống đã không hài lòng về dự án gần đây.",
+          "explain": "is said to have + V3: người ta nói rằng (việc đã xảy ra)."
+        }
+      ],
+      "vocab": [
+        {
+          "exam_no": 3,
+          "q_no": 26,
+          "type": "y",
+          "title": "Câu 26 – Từ đồng nghĩa",
+          "rows": [
+            {
+              "q": "design = ___",
+              "a": "plan",
+              "v": "design: thiết kế"
+            },
+            {
+              "q": "force = ___",
+              "a": "push",
+              "v": "force: ép"
+            },
+            {
+              "q": "develop = ___",
+              "a": "improve",
+              "v": "develop: phát triển"
+            },
+            {
+              "q": "carry = ___",
+              "a": "transport",
+              "v": "carry: vận chuyển"
+            },
+            {
+              "q": "sense = ___",
+              "a": "feel",
+              "v": "sense: cảm nhận"
+            }
+          ],
+          "bank": [
+            "believe",
+            "cut",
+            "feel",
+            "improve",
+            "plan",
+            "push",
+            "save",
+            "say",
+            "transport",
+            "welcome"
+          ]
+        },
+        {
+          "exam_no": 3,
+          "q_no": 27,
+          "type": "s",
+          "title": "Câu 27 – Hoàn thành câu",
+          "rows": [
+            {
+              "q": "Does this book ___ to you? There’s your name on it.",
+              "a": "belong",
+              "v": "Cuốn sách này là của bạn à? Có tên bạn trên đó."
+            },
+            {
+              "q": "There will be new clothes ___ at the shop window.",
+              "a": "displayed",
+              "v": "Quần áo mới sẽ được trưng bày ở cửa kính cửa hàng."
+            },
+            {
+              "q": "My car is broken, do you know how to ___ it?",
+              "a": "repair",
+              "v": "Xe tôi hỏng rồi, bạn có biết cách sửa nó không?"
+            },
+            {
+              "q": "My birthday is next week, I will ___ it with my friends.",
+              "a": "celebrate",
+              "v": "Tuần sau là sinh nhật tôi, tôi sẽ ăn mừng cùng bạn bè."
+            },
+            {
+              "q": "I am writing a new book and looking for a company to ___ it.",
+              "a": "publish",
+              "v": "Tôi đang viết một cuốn sách mới và tìm công ty xuất bản nó."
+            }
+          ],
+          "bank": [
+            "alarm",
+            "belong",
+            "breakfast",
+            "celebrate",
+            "displayed",
+            "fence",
+            "hill",
+            "publish",
+            "repair",
+            "shower"
+          ]
+        },
+        {
+          "exam_no": 3,
+          "q_no": 28,
+          "type": "s",
+          "title": "Câu 28 – Hoàn thành câu",
+          "rows": [
+            {
+              "q": "I’m going to ___ a new computer program.",
+              "a": "install",
+              "v": "Tôi sắp cài một chương trình máy tính mới."
+            },
+            {
+              "q": "There is dust on the floor, please ___ it clean.",
+              "a": "sweep",
+              "v": "Sàn nhà có bụi, làm ơn quét cho sạch."
+            },
+            {
+              "q": "Put your hands on the bars and ___ them tightly.",
+              "a": "grip",
+              "v": "Đặt tay lên các thanh và nắm chặt."
+            },
+            {
+              "q": "The old building is not safe. It might ___ any moment.",
+              "a": "collapse",
+              "v": "Tòa nhà cũ không an toàn. Nó có thể sập bất cứ lúc nào."
+            },
+            {
+              "q": "The mayor will ___ visitors and welcome them to town.",
+              "a": "greet",
+              "v": "Thị trưởng sẽ chào đón du khách đến thị trấn."
+            }
+          ],
+          "bank": [
+            "alarm",
+            "breakfast",
+            "collapse",
+            "fence",
+            "greet",
+            "grip",
+            "hill",
+            "install",
+            "shower",
+            "sweep"
+          ]
+        },
+        {
+          "exam_no": 3,
+          "q_no": 29,
+          "type": "d",
+          "title": "Câu 29 – Định nghĩa",
+          "rows": [
+            {
+              "q": "To keep something in water = ___",
+              "a": "soak",
+              "v": "soak: ngâm"
+            },
+            {
+              "q": "To hold something tightly = ___",
+              "a": "clutch",
+              "v": "clutch: nắm chặt"
+            },
+            {
+              "q": "To look at something for a long time = ___",
+              "a": "stare",
+              "v": "stare: nhìn chằm chằm"
+            },
+            {
+              "q": "To say something will happen in the future = ___",
+              "a": "predict",
+              "v": "predict: dự đoán"
+            },
+            {
+              "q": "To act slowly or be uncertain = ___",
+              "a": "hesitate",
+              "v": "hesitate: do dự"
+            }
+          ],
+          "bank": [
+            "click",
+            "clutch",
+            "creep",
+            "hesitate",
+            "panic",
+            "praise",
+            "predict",
+            "resign",
+            "soak",
+            "stare"
+          ]
+        },
+        {
+          "exam_no": 3,
+          "q_no": 30,
+          "type": "c",
+          "title": "Câu 30 – Kết hợp từ",
+          "rows": [
+            {
+              "q": "Precious + ___",
+              "a": "centuries",
+              "v": "Precious centuries: những thế kỷ quý giá"
+            },
+            {
+              "q": "Forthcoming + ___",
+              "a": "events",
+              "v": "Forthcoming events: sự kiện sắp tới"
+            },
+            {
+              "q": "Alternate + ___",
+              "a": "days",
+              "v": "Alternate days: cách ngày"
+            },
+            {
+              "q": "Inherent + ___",
+              "a": "hazards",
+              "v": "Inherent hazards: mối nguy vốn có"
+            },
+            {
+              "q": "Primary + ___",
+              "a": "colors",
+              "v": "Primary colors: màu cơ bản"
+            }
+          ],
+          "bank": [
+            "bags",
+            "beds",
+            "centuries",
+            "coat",
+            "colors",
+            "data",
+            "days",
+            "dishes",
+            "events",
+            "hazards"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Grammar & Vocab Đề 04",
+      "grammar": [
+        {
+          "prompt": "What are ___ buildings over there?",
+          "options": [
+            "these",
+            "they",
+            "those"
+          ],
+          "answer": 2,
+          "vi": "Những tòa nhà ở đằng kia là gì vậy?",
+          "explain": "“over there” chỉ vật ở xa → those + danh từ số nhiều."
+        },
+        {
+          "prompt": "I received a letter ___ the bank.",
+          "options": [
+            "with",
+            "from",
+            "of"
+          ],
+          "answer": 1,
+          "vi": "Tôi nhận được một lá thư từ ngân hàng.",
+          "explain": "a letter from …: thư do ai gửi."
+        },
+        {
+          "prompt": "She ___ to London tomorrow.",
+          "options": [
+            "has gone",
+            "is going",
+            "would go"
+          ],
+          "answer": 1,
+          "vi": "Ngày mai cô ấy sẽ đi London.",
+          "explain": "Hiện tại tiếp diễn chỉ kế hoạch."
+        },
+        {
+          "prompt": "I am older ___ my brother.",
+          "options": [
+            "then",
+            "that",
+            "than"
+          ],
+          "answer": 2,
+          "vi": "Tôi lớn tuổi hơn anh/em trai tôi.",
+          "explain": "So sánh hơn: older than."
+        },
+        {
+          "prompt": "___ time is it?",
+          "options": [
+            "How",
+            "What",
+            "Which"
+          ],
+          "answer": 1,
+          "vi": "Mấy giờ rồi?",
+          "explain": "What time is it?"
+        },
+        {
+          "prompt": "We were ___ by the game’s results.",
+          "options": [
+            "surprising",
+            "surprised",
+            "surprise"
+          ],
+          "answer": 1,
+          "vi": "Chúng tôi bất ngờ trước kết quả trận đấu.",
+          "explain": "Chủ ngữ là người (bị bất ngờ) → dùng -ed."
+        },
+        {
+          "prompt": "I ___ to that place before.",
+          "options": [
+            "had never been being",
+            "have never been",
+            "never went"
+          ],
+          "answer": 1,
+          "vi": "Trước đây tôi chưa từng đến nơi đó.",
+          "explain": "Hiện tại hoàn thành với before."
+        },
+        {
+          "prompt": "I only knew ___ people.",
+          "options": [
+            "few",
+            "a few",
+            "little"
+          ],
+          "answer": 1,
+          "vi": "Tôi chỉ quen một vài người.",
+          "explain": "only a few + danh từ đếm được số nhiều."
+        },
+        {
+          "prompt": "I hope ___ you again next month.",
+          "options": [
+            "seeing",
+            "see",
+            "to see"
+          ],
+          "answer": 2,
+          "vi": "Tôi hy vọng sẽ gặp lại bạn vào tháng sau.",
+          "explain": "hope + to V."
+        },
+        {
+          "prompt": "Music ___ be played anywhere on the train.",
+          "options": [
+            "doesn’t have to",
+            "mustn’t",
+            "shouldn’t to"
+          ],
+          "answer": 1,
+          "vi": "Không được phép bật nhạc ở bất cứ đâu trên tàu.",
+          "explain": "mustn’t: cấm đoán."
+        },
+        {
+          "prompt": "I am not sure we can meet, I ___ be busy.",
+          "options": [
+            "must",
+            "might",
+            "can"
+          ],
+          "answer": 1,
+          "vi": "Tôi không chắc chúng ta gặp được, có thể tôi sẽ bận.",
+          "explain": "might: khả năng không chắc chắn."
+        },
+        {
+          "prompt": "___ you use to go to school here?",
+          "options": [
+            "Do",
+            "Did",
+            "Are"
+          ],
+          "answer": 1,
+          "vi": "Trước đây bạn có hay đi học ở đây không?",
+          "explain": "Did you use to …?"
+        },
+        {
+          "prompt": "I am not surprised you are tired this evening, you ___ all day.",
+          "options": [
+            "have worked",
+            "had worked",
+            "have been working"
+          ],
+          "answer": 2,
+          "vi": "Tôi không ngạc nhiên khi tối nay bạn mệt, bạn đã làm việc cả ngày.",
+          "explain": "Hiện tại hoàn thành tiếp diễn, nhấn mạnh quá trình làm việc suốt cả ngày."
+        },
+        {
+          "prompt": "It is late, the movie ___ by the time we get there.",
+          "options": [
+            "will start",
+            "has started",
+            "will have been started"
+          ],
+          "answer": 2,
+          "vi": "Trễ rồi, lúc chúng ta tới nơi thì phim đã chiếu.",
+          "explain": "Cần tương lai hoàn thành (will have…). Theo key chọn C; dạng tự nhiên hơn là “will have started” nhưng không có trong đáp án."
+        },
+        {
+          "prompt": "I think you ___ to apologise to her for the things you have said.",
+          "options": [
+            "should",
+            "ought",
+            "must"
+          ],
+          "answer": 0,
+          "vi": "Tôi nghĩ bạn nên xin lỗi cô ấy về những điều bạn đã nói.",
+          "explain": "Theo key chọn A. Lưu ý: sau chỗ trống có “to apologise” nên về ngữ pháp là ought (B), vì “should to” sai. Nên hỏi lại thầy cô."
+        },
+        {
+          "prompt": "This is a place ___ films are shown to the public.",
+          "options": [
+            "what",
+            "which",
+            "where"
+          ],
+          "answer": 2,
+          "vi": "Đây là nơi chiếu phim cho công chúng.",
+          "explain": "where: đại từ quan hệ chỉ nơi chốn."
+        },
+        {
+          "prompt": "When I was a child, I ___ often visit my grandparents.",
+          "options": [
+            "am",
+            "would",
+            "will"
+          ],
+          "answer": 1,
+          "vi": "Hồi nhỏ, tôi thường đến thăm ông bà.",
+          "explain": "would: thói quen trong quá khứ."
+        },
+        {
+          "prompt": "Nothing ___ you say will change my mind.",
+          "options": [
+            "what",
+            "that",
+            "who"
+          ],
+          "answer": 1,
+          "vi": "Bạn nói gì cũng không thay đổi được ý tôi.",
+          "explain": "Mệnh đề quan hệ sau nothing dùng that."
+        },
+        {
+          "prompt": "Don’t forget to tell him, ___?",
+          "options": [
+            "will you",
+            "don’t you",
+            "do you"
+          ],
+          "answer": 0,
+          "vi": "Đừng quên nói với anh ấy nhé?",
+          "explain": "Câu mệnh lệnh → đuôi will you?"
+        },
+        {
+          "prompt": "If you had paid more attention in class, you ___ such problem.",
+          "options": [
+            "wouldn’t have had",
+            "hadn’t had",
+            "won’t have"
+          ],
+          "answer": 0,
+          "vi": "Nếu bạn chú ý hơn trong lớp thì đã không gặp vấn đề như vậy.",
+          "explain": "Điều kiện loại 3: If + had V3, would have V3."
+        },
+        {
+          "prompt": "They have four children, all of ___ can play instruments.",
+          "options": [
+            "that",
+            "whom",
+            "who"
+          ],
+          "answer": 1,
+          "vi": "Họ có bốn đứa con, tất cả đều chơi được nhạc cụ.",
+          "explain": "Giới từ (of) + whom."
+        },
+        {
+          "prompt": "Several people ___ in the rain outside the shop before it opened.",
+          "options": [
+            "have been standing",
+            "were standing",
+            "had been standing"
+          ],
+          "answer": 2,
+          "vi": "Nhiều người đã đứng dưới mưa trước cửa hàng một lúc trước khi nó mở cửa.",
+          "explain": "Quá khứ hoàn thành tiếp diễn: đã đứng một lúc trước lúc cửa mở."
+        },
+        {
+          "prompt": "Last night was calm, the noise disturbed me ___ the wind.",
+          "options": [
+            "mustn’t be",
+            "didn’t have been",
+            "can’t have been"
+          ],
+          "answer": 2,
+          "vi": "Đêm qua lặng gió, tiếng ồn làm phiền tôi chắc chắn không phải là gió.",
+          "explain": "can’t have been: suy luận chắc chắn không thể là."
+        },
+        {
+          "prompt": "I ___ to bed at 10:30 yesterday.",
+          "options": [
+            "go",
+            "went",
+            "have gone"
+          ],
+          "answer": 1,
+          "vi": "Hôm qua tôi đi ngủ lúc 10 giờ rưỡi.",
+          "explain": "yesterday → quá khứ đơn."
+        },
+        {
+          "prompt": "If I had known it would be this cold, I ___ my coat and gloves.",
+          "options": [
+            "would bring",
+            "will bring",
+            "would have brought"
+          ],
+          "answer": 2,
+          "vi": "Nếu biết trời lạnh thế này thì tôi đã mang áo khoác và găng tay.",
+          "explain": "Điều kiện loại 3: If + had V3, would have V3."
+        }
+      ],
+      "vocab": [
+        {
+          "exam_no": 4,
+          "q_no": 26,
+          "type": "y",
+          "title": "Câu 26 – Từ đồng nghĩa",
+          "rows": [
+            {
+              "q": "definite = ___",
+              "a": "certain",
+              "v": "definite: chắc chắn"
+            },
+            {
+              "q": "important = ___",
+              "a": "necessary",
+              "v": "important: quan trọng"
+            },
+            {
+              "q": "fast = ___",
+              "a": "quick",
+              "v": "fast: nhanh"
+            },
+            {
+              "q": "little = ___",
+              "a": "small",
+              "v": "little: nhỏ"
+            },
+            {
+              "q": "original = ___",
+              "a": "first",
+              "v": "original: ban đầu"
+            }
+          ],
+          "bank": [
+            "certain",
+            "effective",
+            "first",
+            "inexpensive",
+            "necessary",
+            "quick",
+            "small",
+            "tidy",
+            "unusual",
+            "witty"
+          ]
+        },
+        {
+          "exam_no": 4,
+          "q_no": 27,
+          "type": "s",
+          "title": "Câu 27 – Hoàn thành câu",
+          "rows": [
+            {
+              "q": "He tried to explain, but he only ___ her.",
+              "a": "confused",
+              "v": "Anh ấy cố giải thích nhưng chỉ làm cô ấy thêm bối rối."
+            },
+            {
+              "q": "The chairman was sick so he ___ the meeting.",
+              "a": "cancelled",
+              "v": "Chủ tịch bị ốm nên đã hủy cuộc họp."
+            },
+            {
+              "q": "The dog ___ the cat into the garden.",
+              "a": "chased",
+              "v": "Con chó đuổi con mèo vào vườn."
+            },
+            {
+              "q": "Before they opened the building, they ___ it carefully.",
+              "a": "inspected",
+              "v": "Trước khi mở cửa tòa nhà, họ đã kiểm tra kỹ lưỡng."
+            },
+            {
+              "q": "I dropped my phone and it was ___.",
+              "a": "damaged",
+              "v": "Tôi làm rơi điện thoại và nó bị hỏng."
+            }
+          ],
+          "bank": [
+            "cancelled",
+            "chased",
+            "confessed",
+            "confused",
+            "damaged",
+            "excited",
+            "impressed",
+            "inspected",
+            "surprised",
+            "worried"
+          ]
+        },
+        {
+          "exam_no": 4,
+          "q_no": 28,
+          "type": "d",
+          "title": "Câu 28 – Định nghĩa",
+          "rows": [
+            {
+              "q": "To do or say things in a particular way = ___",
+              "a": "behave",
+              "v": "behave: cư xử"
+            },
+            {
+              "q": "To bite food with teeth = ___",
+              "a": "chew",
+              "v": "chew: nhai"
+            },
+            {
+              "q": "To make a copy of something = ___",
+              "a": "reproduce",
+              "v": "reproduce: sao chép, tái tạo"
+            },
+            {
+              "q": "To say someone doing something is bad or wrong = ___",
+              "a": "accuse",
+              "v": "accuse: buộc tội"
+            },
+            {
+              "q": "To say something will happen in the future = ___",
+              "a": "predict",
+              "v": "predict: dự đoán"
+            }
+          ],
+          "bank": [
+            "accuse",
+            "behave",
+            "chew",
+            "click",
+            "creep",
+            "panic",
+            "praise",
+            "predict",
+            "reproduce",
+            "resign"
+          ]
+        },
+        {
+          "exam_no": 4,
+          "q_no": 29,
+          "type": "s",
+          "title": "Câu 29 – Hoàn thành câu",
+          "rows": [
+            {
+              "q": "He managed to ___ his coach by winning the first prize.",
+              "a": "astonish",
+              "v": "Anh ấy khiến huấn luyện viên kinh ngạc khi giành giải nhất."
+            },
+            {
+              "q": "There aren’t many opportunities. Don’t ___ to take them.",
+              "a": "hesitate",
+              "v": "Không có nhiều cơ hội. Đừng ngần ngại nắm lấy chúng."
+            },
+            {
+              "q": "I’ll try to ___ the hole in your trousers.",
+              "a": "mend",
+              "v": "Tôi sẽ thử vá cái lỗ trên quần của bạn."
+            },
+            {
+              "q": "I must ___ that you take off your shoes. I’ve just cleaned the floor.",
+              "a": "insist",
+              "v": "Tôi nhất quyết yêu cầu bạn cởi giày. Tôi vừa lau sàn xong."
+            },
+            {
+              "q": "You must study harder or else your grade will ___.",
+              "a": "deteriorate",
+              "v": "Bạn phải học chăm hơn, nếu không điểm sẽ sa sút."
+            }
+          ],
+          "bank": [
+            "alarm",
+            "astonish",
+            "breakfast",
+            "compel",
+            "deteriorate",
+            "fence",
+            "hesitate",
+            "insist",
+            "mend",
+            "shower"
+          ]
+        },
+        {
+          "exam_no": 4,
+          "q_no": 30,
+          "type": "c",
+          "title": "Câu 30 – Kết hợp từ",
+          "rows": [
+            {
+              "q": "frantic + ___",
+              "a": "activity",
+              "v": "frantic activity: hoạt động tất bật"
+            },
+            {
+              "q": "adverse + ___",
+              "a": "weather",
+              "v": "adverse weather: thời tiết khắc nghiệt"
+            },
+            {
+              "q": "humble + ___",
+              "a": "servant",
+              "v": "humble servant: người hầu khiêm nhường"
+            },
+            {
+              "q": "profound + ___",
+              "a": "importance",
+              "v": "profound importance: tầm quan trọng sâu sắc"
+            },
+            {
+              "q": "captive + ___",
+              "a": "audience",
+              "v": "captive audience: khán giả bị giữ chân"
+            }
+          ],
+          "bank": [
+            "activity",
+            "audience",
+            "colleague",
+            "crowd",
+            "evidence",
+            "importance",
+            "motion",
+            "neighborhood",
+            "servant",
+            "weather"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Grammar & Vocab Đề 05",
+      "grammar": [
+        {
+          "prompt": "She usually ___ to work by bus.",
+          "options": [
+            "go",
+            "goes",
+            "is going"
+          ],
+          "answer": 1,
+          "vi": "Cô ấy thường đi làm bằng xe buýt.",
+          "explain": "Hiện tại đơn; she + V-s/es."
+        },
+        {
+          "prompt": "Look! The children ___ in the garden.",
+          "options": [
+            "play",
+            "played",
+            "are playing"
+          ],
+          "answer": 2,
+          "vi": "Nhìn kìa! Bọn trẻ đang chơi trong vườn.",
+          "explain": "Look! báo hiệu hiện tại tiếp diễn."
+        },
+        {
+          "prompt": "I ___ him at the library yesterday.",
+          "options": [
+            "see",
+            "saw",
+            "have seen"
+          ],
+          "answer": 1,
+          "vi": "Hôm qua tôi đã gặp anh ấy ở thư viện.",
+          "explain": "Yesterday → quá khứ đơn."
+        },
+        {
+          "prompt": "They ___ here since 2021.",
+          "options": [
+            "live",
+            "lived",
+            "have lived"
+          ],
+          "answer": 2,
+          "vi": "Họ đã sống ở đây từ năm 2021.",
+          "explain": "Since + mốc thời gian → hiện tại hoàn thành."
+        },
+        {
+          "prompt": "While I ___ dinner, the phone rang.",
+          "options": [
+            "cooked",
+            "was cooking",
+            "have cooked"
+          ],
+          "answer": 1,
+          "vi": "Trong khi tôi đang nấu bữa tối thì điện thoại reo.",
+          "explain": "Hành động đang diễn ra bị hành động khác xen vào → quá khứ tiếp diễn."
+        },
+        {
+          "prompt": "By the time we arrived, the film ___.",
+          "options": [
+            "started",
+            "has started",
+            "had started"
+          ],
+          "answer": 2,
+          "vi": "Khi chúng tôi đến thì bộ phim đã bắt đầu.",
+          "explain": "Hành động xảy ra trước một mốc quá khứ → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "She ___ for two hours, so she needs a break.",
+          "options": [
+            "studies",
+            "has been studying",
+            "studied"
+          ],
+          "answer": 1,
+          "vi": "Cô ấy đã học liên tục hai tiếng nên cần nghỉ.",
+          "explain": "Hiện tại hoàn thành tiếp diễn nhấn mạnh quá trình kéo dài đến hiện tại."
+        },
+        {
+          "prompt": "I think it ___ tomorrow.",
+          "options": [
+            "rains",
+            "will rain",
+            "is raining"
+          ],
+          "answer": 1,
+          "vi": "Tôi nghĩ ngày mai trời sẽ mưa.",
+          "explain": "Dự đoán với think → will + V."
+        },
+        {
+          "prompt": "We ___ our grandparents this weekend; everything is arranged.",
+          "options": [
+            "visit",
+            "visited",
+            "are visiting"
+          ],
+          "answer": 2,
+          "vi": "Cuối tuần này chúng tôi sẽ thăm ông bà; mọi thứ đã được sắp xếp.",
+          "explain": "Hiện tại tiếp diễn diễn tả kế hoạch đã sắp xếp."
+        },
+        {
+          "prompt": "This time next week, I ___ on the beach.",
+          "options": [
+            "will relax",
+            "will be relaxing",
+            "relaxed"
+          ],
+          "answer": 1,
+          "vi": "Giờ này tuần sau tôi sẽ đang thư giãn trên bãi biển.",
+          "explain": "Tương lai tiếp diễn: will be + V-ing."
+        },
+        {
+          "prompt": "By next June, he ___ his course.",
+          "options": [
+            "will complete",
+            "will have completed",
+            "completed"
+          ],
+          "answer": 1,
+          "vi": "Đến tháng Sáu năm sau, anh ấy sẽ hoàn thành khóa học.",
+          "explain": "By + mốc tương lai → tương lai hoàn thành."
+        },
+        {
+          "prompt": "When I was young, I ___ football every afternoon.",
+          "options": [
+            "used to play",
+            "am used to play",
+            "use to playing"
+          ],
+          "answer": 0,
+          "vi": "Khi còn nhỏ, tôi thường chơi bóng đá mỗi chiều.",
+          "explain": "Used to + V diễn tả thói quen quá khứ."
+        },
+        {
+          "prompt": "She ___ in Hue for five years before she moved to Da Nang.",
+          "options": [
+            "lived",
+            "has lived",
+            "had lived"
+          ],
+          "answer": 2,
+          "vi": "Cô ấy đã sống ở Huế năm năm trước khi chuyển đến Đà Nẵng.",
+          "explain": "Quá khứ hoàn thành diễn tả việc xảy ra trước một việc quá khứ khác."
+        },
+        {
+          "prompt": "I ___ my keys. Have you seen them?",
+          "options": [
+            "lose",
+            "lost",
+            "have lost"
+          ],
+          "answer": 2,
+          "vi": "Tôi làm mất chìa khóa rồi. Bạn có thấy chúng không?",
+          "explain": "Kết quả còn liên quan hiện tại → hiện tại hoàn thành."
+        },
+        {
+          "prompt": "He ___ TV when his mother came home.",
+          "options": [
+            "watched",
+            "was watching",
+            "has watched"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy đang xem TV khi mẹ về nhà.",
+          "explain": "Quá khứ tiếp diễn cho hành động đang diễn ra."
+        },
+        {
+          "prompt": "If it ___ tomorrow, we will stay at home.",
+          "options": [
+            "rains",
+            "will rain",
+            "would rain"
+          ],
+          "answer": 0,
+          "vi": "Nếu ngày mai trời mưa, chúng tôi sẽ ở nhà.",
+          "explain": "Điều kiện loại 1: If + hiện tại đơn, will + V."
+        },
+        {
+          "prompt": "If I ___ more free time, I would learn Japanese.",
+          "options": [
+            "have",
+            "had",
+            "will have"
+          ],
+          "answer": 1,
+          "vi": "Nếu có nhiều thời gian rảnh hơn, tôi sẽ học tiếng Nhật.",
+          "explain": "Điều kiện loại 2: If + quá khứ đơn, would + V."
+        },
+        {
+          "prompt": "If they had left earlier, they ___ the train.",
+          "options": [
+            "would catch",
+            "would have caught",
+            "will catch"
+          ],
+          "answer": 1,
+          "vi": "Nếu họ rời đi sớm hơn thì đã bắt kịp tàu.",
+          "explain": "Điều kiện loại 3: would have + V3."
+        },
+        {
+          "prompt": "I wish I ___ harder for the exam last month.",
+          "options": [
+            "study",
+            "studied",
+            "had studied"
+          ],
+          "answer": 2,
+          "vi": "Tôi ước tháng trước mình đã học chăm hơn cho kỳ thi.",
+          "explain": "Wish + past perfect diễn tả tiếc nuối quá khứ."
+        },
+        {
+          "prompt": "The new bridge ___ next year.",
+          "options": [
+            "will build",
+            "will be built",
+            "built"
+          ],
+          "answer": 1,
+          "vi": "Cây cầu mới sẽ được xây vào năm sau.",
+          "explain": "Tương lai đơn bị động: will be + V3."
+        },
+        {
+          "prompt": "The room ___ every morning.",
+          "options": [
+            "cleans",
+            "is cleaned",
+            "cleaned"
+          ],
+          "answer": 1,
+          "vi": "Căn phòng được dọn dẹp mỗi sáng.",
+          "explain": "Hiện tại đơn bị động: am/is/are + V3."
+        },
+        {
+          "prompt": "He said that he ___ busy the following day.",
+          "options": [
+            "will be",
+            "would be",
+            "is"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy nói rằng ngày hôm sau anh ấy sẽ bận.",
+          "explain": "Câu gián tiếp: will → would."
+        },
+        {
+          "prompt": "You have finished your homework, ___?",
+          "options": [
+            "haven't you",
+            "have you",
+            "don't you"
+          ],
+          "answer": 0,
+          "vi": "Bạn đã làm xong bài tập rồi, phải không?",
+          "explain": "Vế khẳng định → đuôi phủ định; trợ động từ have."
+        },
+        {
+          "prompt": "She ___ dinner before the guests arrived.",
+          "options": [
+            "has prepared",
+            "had prepared",
+            "prepares"
+          ],
+          "answer": 1,
+          "vi": "Cô ấy đã chuẩn bị bữa tối trước khi khách đến.",
+          "explain": "Việc chuẩn bị xảy ra trước khi khách đến → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "I ___ for the bus for 30 minutes, and it still hasn't come.",
+          "options": [
+            "wait",
+            "waited",
+            "have been waiting"
+          ],
+          "answer": 2,
+          "vi": "Tôi đã đợi xe buýt 30 phút mà nó vẫn chưa đến.",
+          "explain": "Hiện tại hoàn thành tiếp diễn nhấn mạnh thời gian chờ đến hiện tại."
+        }
+      ],
+      "vocab": []
+    },
+    {
+      "topic": "Grammar & Vocab Đề 06",
+      "grammar": [
+        {
+          "prompt": "My father ___ coffee every morning.",
+          "options": [
+            "drink",
+            "drinks",
+            "is drinking"
+          ],
+          "answer": 1,
+          "vi": "Bố tôi uống cà phê mỗi sáng.",
+          "explain": "Thói quen → hiện tại đơn; chủ ngữ số ít."
+        },
+        {
+          "prompt": "Please be quiet. The baby ___.",
+          "options": [
+            "sleeps",
+            "is sleeping",
+            "slept"
+          ],
+          "answer": 1,
+          "vi": "Làm ơn yên lặng. Em bé đang ngủ.",
+          "explain": "Hành động đang diễn ra → hiện tại tiếp diễn."
+        },
+        {
+          "prompt": "We ___ to the museum last Sunday.",
+          "options": [
+            "go",
+            "went",
+            "have gone"
+          ],
+          "answer": 1,
+          "vi": "Chúng tôi đã đến bảo tàng Chủ nhật tuần trước.",
+          "explain": "Last Sunday → quá khứ đơn."
+        },
+        {
+          "prompt": "Have you ever ___ sushi?",
+          "options": [
+            "eat",
+            "ate",
+            "eaten"
+          ],
+          "answer": 2,
+          "vi": "Bạn đã từng ăn sushi chưa?",
+          "explain": "Have + V3 trong hiện tại hoàn thành."
+        },
+        {
+          "prompt": "She ___ here since she was a child.",
+          "options": [
+            "lives",
+            "lived",
+            "has lived"
+          ],
+          "answer": 2,
+          "vi": "Cô ấy đã sống ở đây từ khi còn nhỏ.",
+          "explain": "Since + mệnh đề quá khứ → hiện tại hoàn thành."
+        },
+        {
+          "prompt": "At 8 p.m. yesterday, we ___ a movie.",
+          "options": [
+            "watched",
+            "were watching",
+            "have watched"
+          ],
+          "answer": 1,
+          "vi": "Lúc 8 giờ tối hôm qua, chúng tôi đang xem phim.",
+          "explain": "Mốc thời gian cụ thể trong quá khứ → quá khứ tiếp diễn."
+        },
+        {
+          "prompt": "He was tired because he ___ all day.",
+          "options": [
+            "worked",
+            "had been working",
+            "has worked"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy mệt vì đã làm việc suốt cả ngày.",
+          "explain": "Quá khứ hoàn thành tiếp diễn nhấn mạnh quá trình trước một mốc quá khứ."
+        },
+        {
+          "prompt": "I ___ you when I get home.",
+          "options": [
+            "call",
+            "called",
+            "will call"
+          ],
+          "answer": 2,
+          "vi": "Tôi sẽ gọi cho bạn khi về đến nhà.",
+          "explain": "Lời hứa/quyết định tương lai → will."
+        },
+        {
+          "prompt": "Look at those clouds! It ___.",
+          "options": [
+            "is going to rain",
+            "rains",
+            "rained"
+          ],
+          "answer": 0,
+          "vi": "Nhìn những đám mây kia! Trời sắp mưa.",
+          "explain": "Be going to dùng cho dự đoán có dấu hiệu hiện tại."
+        },
+        {
+          "prompt": "At this time tomorrow, they ___ to Singapore.",
+          "options": [
+            "fly",
+            "will be flying",
+            "flew"
+          ],
+          "answer": 1,
+          "vi": "Giờ này ngày mai họ sẽ đang bay đến Singapore.",
+          "explain": "Tương lai tiếp diễn."
+        },
+        {
+          "prompt": "By 2030, scientists ___ new treatments.",
+          "options": [
+            "will develop",
+            "will have developed",
+            "developed"
+          ],
+          "answer": 1,
+          "vi": "Đến năm 2030, các nhà khoa học sẽ phát triển được những phương pháp điều trị mới.",
+          "explain": "By + mốc tương lai → tương lai hoàn thành."
+        },
+        {
+          "prompt": "There ___ a small shop here, but it closed years ago.",
+          "options": [
+            "used to be",
+            "is used to being",
+            "use to be"
+          ],
+          "answer": 0,
+          "vi": "Trước đây từng có một cửa hàng nhỏ ở đây nhưng nó đã đóng cửa nhiều năm rồi.",
+          "explain": "Used to be diễn tả trạng thái trong quá khứ."
+        },
+        {
+          "prompt": "When we arrived, the meeting ___.",
+          "options": [
+            "already began",
+            "had already begun",
+            "has already begun"
+          ],
+          "answer": 1,
+          "vi": "Khi chúng tôi đến, cuộc họp đã bắt đầu rồi.",
+          "explain": "Hành động bắt đầu trước khi chúng tôi đến → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "I ___ this book for a week, but I haven't finished it.",
+          "options": [
+            "read",
+            "have been reading",
+            "am reading"
+          ],
+          "answer": 1,
+          "vi": "Tôi đã đọc cuốn sách này được một tuần nhưng vẫn chưa đọc xong.",
+          "explain": "Hiện tại hoàn thành tiếp diễn nhấn mạnh hoạt động kéo dài."
+        },
+        {
+          "prompt": "If you heat ice, it ___.",
+          "options": [
+            "melts",
+            "will melt",
+            "would melt"
+          ],
+          "answer": 0,
+          "vi": "Nếu bạn làm nóng đá, nó tan chảy.",
+          "explain": "Điều kiện loại 0: If + hiện tại đơn, hiện tại đơn."
+        },
+        {
+          "prompt": "If she studies hard, she ___ the test.",
+          "options": [
+            "passes",
+            "would pass",
+            "will pass"
+          ],
+          "answer": 2,
+          "vi": "Nếu cô ấy học chăm, cô ấy sẽ vượt qua bài kiểm tra.",
+          "explain": "Điều kiện loại 1."
+        },
+        {
+          "prompt": "If I were you, I ___ the job.",
+          "options": [
+            "accept",
+            "will accept",
+            "would accept"
+          ],
+          "answer": 2,
+          "vi": "Nếu tôi là bạn, tôi sẽ nhận công việc đó.",
+          "explain": "Điều kiện loại 2; If I were you."
+        },
+        {
+          "prompt": "If he had known the truth, he ___ differently.",
+          "options": [
+            "would act",
+            "would have acted",
+            "will act"
+          ],
+          "answer": 1,
+          "vi": "Nếu anh ấy biết sự thật thì đã hành động khác đi.",
+          "explain": "Điều kiện loại 3."
+        },
+        {
+          "prompt": "I wish it ___ so cold today.",
+          "options": [
+            "isn't",
+            "weren't",
+            "hasn't been"
+          ],
+          "answer": 1,
+          "vi": "Tôi ước hôm nay trời không lạnh như vậy.",
+          "explain": "Wish + quá khứ đơn diễn tả mong muốn trái hiện tại."
+        },
+        {
+          "prompt": "The invitations ___ yesterday.",
+          "options": [
+            "sent",
+            "were sent",
+            "are sending"
+          ],
+          "answer": 1,
+          "vi": "Thiệp mời đã được gửi hôm qua.",
+          "explain": "Quá khứ đơn bị động: were + V3."
+        },
+        {
+          "prompt": "English ___ in many countries.",
+          "options": [
+            "speaks",
+            "is spoken",
+            "has spoken"
+          ],
+          "answer": 1,
+          "vi": "Tiếng Anh được nói ở nhiều quốc gia.",
+          "explain": "Hiện tại đơn bị động."
+        },
+        {
+          "prompt": "She told me she ___ the report the day before.",
+          "options": [
+            "finished",
+            "had finished",
+            "has finished"
+          ],
+          "answer": 1,
+          "vi": "Cô ấy nói với tôi rằng cô ấy đã hoàn thành báo cáo vào ngày hôm trước.",
+          "explain": "Câu gián tiếp; hành động trước thời điểm kể → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "They haven't arrived yet, ___?",
+          "options": [
+            "have they",
+            "haven't they",
+            "did they"
+          ],
+          "answer": 0,
+          "vi": "Họ vẫn chưa đến, đúng không?",
+          "explain": "Vế phủ định → đuôi khẳng định."
+        },
+        {
+          "prompt": "By the time you read this, I ___.",
+          "options": [
+            "will leave",
+            "will have left",
+            "left"
+          ],
+          "answer": 1,
+          "vi": "Đến lúc bạn đọc được tin này, tôi sẽ rời đi rồi.",
+          "explain": "Tương lai hoàn thành."
+        },
+        {
+          "prompt": "How long ___ you been learning English?",
+          "options": [
+            "do",
+            "have",
+            "are"
+          ],
+          "answer": 1,
+          "vi": "Bạn đã học tiếng Anh được bao lâu rồi?",
+          "explain": "How long + hiện tại hoàn thành."
+        }
+      ],
+      "vocab": []
+    },
+    {
+      "topic": "Grammar & Vocab Đề 07",
+      "grammar": [
+        {
+          "prompt": "Water ___ at 100°C.",
+          "options": [
+            "boil",
+            "boils",
+            "is boiling"
+          ],
+          "answer": 1,
+          "vi": "Nước sôi ở 100°C.",
+          "explain": "Sự thật hiển nhiên → hiện tại đơn."
+        },
+        {
+          "prompt": "Why ___ you laughing?",
+          "options": [
+            "do",
+            "are",
+            "have"
+          ],
+          "answer": 1,
+          "vi": "Tại sao bạn đang cười?",
+          "explain": "Hiện tại tiếp diễn: are + V-ing."
+        },
+        {
+          "prompt": "I ___ my wallet on the bus this morning.",
+          "options": [
+            "leave",
+            "left",
+            "have left"
+          ],
+          "answer": 1,
+          "vi": "Sáng nay tôi đã để quên ví trên xe buýt.",
+          "explain": "This morning (thời điểm đã qua) → quá khứ đơn."
+        },
+        {
+          "prompt": "She ___ never ___ to Japan.",
+          "options": [
+            "has / been",
+            "did / go",
+            "is / going"
+          ],
+          "answer": 0,
+          "vi": "Cô ấy chưa từng đến Nhật Bản.",
+          "explain": "Hiện tại hoàn thành: has + never + V3."
+        },
+        {
+          "prompt": "They ___ for the exam since January.",
+          "options": [
+            "prepare",
+            "prepared",
+            "have been preparing"
+          ],
+          "answer": 2,
+          "vi": "Họ đã ôn thi từ tháng Một.",
+          "explain": "Since + thời điểm bắt đầu; nhấn mạnh quá trình."
+        },
+        {
+          "prompt": "While Tom was driving, it ___ heavily.",
+          "options": [
+            "rained",
+            "was raining",
+            "has rained"
+          ],
+          "answer": 1,
+          "vi": "Trong khi Tom đang lái xe, trời đang mưa to.",
+          "explain": "Hai hành động cùng đang diễn ra trong quá khứ."
+        },
+        {
+          "prompt": "She couldn't enter because she ___ her key.",
+          "options": [
+            "lost",
+            "has lost",
+            "had lost"
+          ],
+          "answer": 2,
+          "vi": "Cô ấy không thể vào vì đã làm mất chìa khóa.",
+          "explain": "Mất chìa khóa xảy ra trước lúc không thể vào → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "I promise I ___ anyone your secret.",
+          "options": [
+            "don't tell",
+            "won't tell",
+            "haven't told"
+          ],
+          "answer": 1,
+          "vi": "Tôi hứa sẽ không kể bí mật của bạn cho ai.",
+          "explain": "Lời hứa → will/won't."
+        },
+        {
+          "prompt": "We ___ dinner with Anna on Friday; the table is booked.",
+          "options": [
+            "have",
+            "had",
+            "are having"
+          ],
+          "answer": 2,
+          "vi": "Chúng tôi sẽ ăn tối với Anna vào thứ Sáu; bàn đã được đặt.",
+          "explain": "Hiện tại tiếp diễn cho kế hoạch sắp xếp."
+        },
+        {
+          "prompt": "At noon tomorrow, he ___ his driving test.",
+          "options": [
+            "takes",
+            "will be taking",
+            "has taken"
+          ],
+          "answer": 1,
+          "vi": "Trưa mai anh ấy sẽ đang làm bài thi lái xe.",
+          "explain": "Tương lai tiếp diễn."
+        },
+        {
+          "prompt": "By the end of this month, I ___ here for ten years.",
+          "options": [
+            "will work",
+            "will have worked",
+            "worked"
+          ],
+          "answer": 1,
+          "vi": "Đến cuối tháng này, tôi sẽ làm việc ở đây được mười năm.",
+          "explain": "Tương lai hoàn thành với khoảng thời gian tính đến mốc tương lai."
+        },
+        {
+          "prompt": "My grandmother ___ tell us stories every night.",
+          "options": [
+            "would",
+            "will",
+            "has"
+          ],
+          "answer": 0,
+          "vi": "Bà tôi thường kể chuyện cho chúng tôi mỗi tối.",
+          "explain": "Would diễn tả thói quen lặp lại trong quá khứ."
+        },
+        {
+          "prompt": "He ___ the email before he noticed the mistake.",
+          "options": [
+            "sent",
+            "had sent",
+            "has sent"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy đã gửi email trước khi nhận ra lỗi.",
+          "explain": "Quá khứ hoàn thành."
+        },
+        {
+          "prompt": "I ___ this laptop since I started university.",
+          "options": [
+            "have owned",
+            "own",
+            "owned"
+          ],
+          "answer": 0,
+          "vi": "Tôi đã sở hữu chiếc laptop này từ khi bắt đầu đại học.",
+          "explain": "Since + mốc quá khứ → hiện tại hoàn thành."
+        },
+        {
+          "prompt": "If you don't hurry, you ___ the bus.",
+          "options": [
+            "miss",
+            "will miss",
+            "would miss"
+          ],
+          "answer": 1,
+          "vi": "Nếu bạn không nhanh lên, bạn sẽ lỡ xe buýt.",
+          "explain": "Điều kiện loại 1."
+        },
+        {
+          "prompt": "If I knew his number, I ___ him.",
+          "options": [
+            "will call",
+            "called",
+            "would call"
+          ],
+          "answer": 2,
+          "vi": "Nếu tôi biết số của anh ấy, tôi sẽ gọi cho anh ấy.",
+          "explain": "Điều kiện loại 2."
+        },
+        {
+          "prompt": "If they had booked earlier, they ___ less.",
+          "options": [
+            "pay",
+            "would pay",
+            "would have paid"
+          ],
+          "answer": 2,
+          "vi": "Nếu họ đặt sớm hơn thì đã trả ít tiền hơn.",
+          "explain": "Điều kiện loại 3."
+        },
+        {
+          "prompt": "If she had taken the medicine, she ___ better now.",
+          "options": [
+            "would feel",
+            "would have felt",
+            "will feel"
+          ],
+          "answer": 0,
+          "vi": "Nếu cô ấy đã uống thuốc thì bây giờ cô ấy sẽ thấy khỏe hơn.",
+          "explain": "Điều kiện hỗn hợp: If + had V3, would + V (kết quả hiện tại)."
+        },
+        {
+          "prompt": "I wish I ___ closer to my workplace.",
+          "options": [
+            "live",
+            "lived",
+            "had lived"
+          ],
+          "answer": 1,
+          "vi": "Tôi ước mình sống gần nơi làm việc hơn.",
+          "explain": "Wish + quá khứ đơn cho điều trái hiện tại."
+        },
+        {
+          "prompt": "The road ___ at the moment, so use another route.",
+          "options": [
+            "repairs",
+            "is being repaired",
+            "repaired"
+          ],
+          "answer": 1,
+          "vi": "Con đường đang được sửa chữa, vì vậy hãy đi tuyến khác.",
+          "explain": "Hiện tại tiếp diễn bị động: is being + V3."
+        },
+        {
+          "prompt": "The documents ___ before the manager arrived.",
+          "options": [
+            "had been signed",
+            "have signed",
+            "were signing"
+          ],
+          "answer": 0,
+          "vi": "Các tài liệu đã được ký trước khi quản lý đến.",
+          "explain": "Quá khứ hoàn thành bị động."
+        },
+        {
+          "prompt": "He asked where I ___.",
+          "options": [
+            "live",
+            "was living",
+            "am living"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy hỏi tôi đang sống ở đâu.",
+          "explain": "Câu hỏi gián tiếp lùi thì: am living → was living."
+        },
+        {
+          "prompt": "You used to work here, ___?",
+          "options": [
+            "didn't you",
+            "usedn't you",
+            "don't you"
+          ],
+          "answer": 0,
+          "vi": "Trước đây bạn từng làm ở đây, đúng không?",
+          "explain": "Question tag với used to thường dùng didn't you."
+        },
+        {
+          "prompt": "I ___ her for ages before we met again.",
+          "options": [
+            "didn't see",
+            "haven't seen",
+            "hadn't seen"
+          ],
+          "answer": 2,
+          "vi": "Tôi đã không gặp cô ấy trong một thời gian dài trước khi chúng tôi gặp lại.",
+          "explain": "Quá khứ hoàn thành phủ định."
+        },
+        {
+          "prompt": "By next week, they ___ the new office.",
+          "options": [
+            "open",
+            "will open",
+            "will have opened"
+          ],
+          "answer": 2,
+          "vi": "Đến tuần sau, họ sẽ khai trương văn phòng mới.",
+          "explain": "By + mốc tương lai → tương lai hoàn thành."
+        }
+      ],
+      "vocab": []
+    },
+    {
+      "topic": "Grammar & Vocab Đề 08",
+      "grammar": [
+        {
+          "prompt": "My sister ___ English at a language centre.",
+          "options": [
+            "teach",
+            "teaches",
+            "is teach"
+          ],
+          "answer": 1,
+          "vi": "Chị/em gái tôi dạy tiếng Anh tại một trung tâm ngoại ngữ.",
+          "explain": "Hiện tại đơn; ngôi thứ ba số ít."
+        },
+        {
+          "prompt": "Don't make noise. I ___ to an online lesson.",
+          "options": [
+            "listen",
+            "listened",
+            "am listening"
+          ],
+          "answer": 2,
+          "vi": "Đừng gây tiếng ồn. Tôi đang nghe bài học trực tuyến.",
+          "explain": "Hành động đang diễn ra."
+        },
+        {
+          "prompt": "They ___ their new house two months ago.",
+          "options": [
+            "buy",
+            "bought",
+            "have bought"
+          ],
+          "answer": 1,
+          "vi": "Họ đã mua căn nhà mới cách đây hai tháng.",
+          "explain": "Two months ago → quá khứ đơn."
+        },
+        {
+          "prompt": "We ___ each other for a long time.",
+          "options": [
+            "know",
+            "knew",
+            "have known"
+          ],
+          "answer": 2,
+          "vi": "Chúng tôi đã biết nhau từ lâu.",
+          "explain": "Know là động từ trạng thái; dùng hiện tại hoàn thành."
+        },
+        {
+          "prompt": "When the teacher entered, the students ___.",
+          "options": [
+            "talked",
+            "were talking",
+            "have talked"
+          ],
+          "answer": 1,
+          "vi": "Khi giáo viên bước vào, học sinh đang nói chuyện.",
+          "explain": "Quá khứ tiếp diễn bị hành động quá khứ đơn xen vào."
+        },
+        {
+          "prompt": "He ___ the work before the deadline last Friday.",
+          "options": [
+            "finished",
+            "had finished",
+            "has finished"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy đã hoàn thành công việc trước hạn vào thứ Sáu tuần trước.",
+          "explain": "Hành động hoàn thành trước mốc quá khứ → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "It ___ all morning, and the streets are wet.",
+          "options": [
+            "rains",
+            "has been raining",
+            "was raining"
+          ],
+          "answer": 1,
+          "vi": "Trời đã mưa suốt buổi sáng và đường phố đang ướt.",
+          "explain": "Hiện tại hoàn thành tiếp diễn."
+        },
+        {
+          "prompt": "I am sure you ___ the exam.",
+          "options": [
+            "pass",
+            "passed",
+            "will pass"
+          ],
+          "answer": 2,
+          "vi": "Tôi chắc chắn bạn sẽ vượt qua kỳ thi.",
+          "explain": "Dự đoán tương lai → will."
+        },
+        {
+          "prompt": "She ___ her dentist at 3 p.m. tomorrow.",
+          "options": [
+            "is seeing",
+            "saw",
+            "has seen"
+          ],
+          "answer": 0,
+          "vi": "Cô ấy sẽ gặp nha sĩ lúc 3 giờ chiều mai.",
+          "explain": "Kế hoạch đã sắp xếp → hiện tại tiếp diễn."
+        },
+        {
+          "prompt": "This evening, we ___ the final episode.",
+          "options": [
+            "will watch",
+            "will be watching",
+            "watched"
+          ],
+          "answer": 1,
+          "vi": "Tối nay, chúng tôi sẽ đang xem tập cuối.",
+          "explain": "Tương lai tiếp diễn, nhấn mạnh đang diễn ra tại thời điểm tương lai."
+        },
+        {
+          "prompt": "By the time he is 30, he ___ from university.",
+          "options": [
+            "graduates",
+            "will graduate",
+            "will have graduated"
+          ],
+          "answer": 2,
+          "vi": "Đến khi 30 tuổi, anh ấy sẽ tốt nghiệp đại học.",
+          "explain": "By the time + mốc tương lai → tương lai hoàn thành."
+        },
+        {
+          "prompt": "There ___ be a cinema on this street.",
+          "options": [
+            "used to",
+            "is used to",
+            "was used to"
+          ],
+          "answer": 0,
+          "vi": "Trước đây từng có một rạp chiếu phim trên con phố này.",
+          "explain": "Used to + V chỉ trạng thái/thói quen quá khứ."
+        },
+        {
+          "prompt": "The train had left before we ___ at the station.",
+          "options": [
+            "arrived",
+            "had arrived",
+            "have arrived"
+          ],
+          "answer": 0,
+          "vi": "Tàu đã rời đi trước khi chúng tôi đến nhà ga.",
+          "explain": "Việc đến sau dùng quá khứ đơn; việc rời đi trước dùng quá khứ hoàn thành."
+        },
+        {
+          "prompt": "I ___ three emails so far today.",
+          "options": [
+            "write",
+            "wrote",
+            "have written"
+          ],
+          "answer": 2,
+          "vi": "Hôm nay đến giờ tôi đã viết ba email.",
+          "explain": "So far → hiện tại hoàn thành."
+        },
+        {
+          "prompt": "If you mix blue and yellow, you ___ green.",
+          "options": [
+            "get",
+            "will get",
+            "would get"
+          ],
+          "answer": 0,
+          "vi": "Nếu trộn màu xanh dương và vàng, bạn sẽ được màu xanh lá.",
+          "explain": "Điều kiện loại 0 diễn tả sự thật."
+        },
+        {
+          "prompt": "If he arrives early, we ___ together.",
+          "options": [
+            "eat",
+            "would eat",
+            "will eat"
+          ],
+          "answer": 2,
+          "vi": "Nếu anh ấy đến sớm, chúng tôi sẽ ăn cùng nhau.",
+          "explain": "Điều kiện loại 1."
+        },
+        {
+          "prompt": "If I had a car, I ___ to work.",
+          "options": [
+            "drive",
+            "will drive",
+            "would drive"
+          ],
+          "answer": 2,
+          "vi": "Nếu có ô tô, tôi sẽ lái xe đi làm.",
+          "explain": "Điều kiện loại 2."
+        },
+        {
+          "prompt": "If you had told me, I ___ you.",
+          "options": [
+            "would help",
+            "would have helped",
+            "will help"
+          ],
+          "answer": 1,
+          "vi": "Nếu bạn nói với tôi, tôi đã giúp bạn rồi.",
+          "explain": "Điều kiện loại 3."
+        },
+        {
+          "prompt": "I wish they ___ so much noise at night.",
+          "options": [
+            "don't make",
+            "wouldn't make",
+            "haven't made"
+          ],
+          "answer": 1,
+          "vi": "Tôi ước họ đừng gây quá nhiều tiếng ồn vào ban đêm.",
+          "explain": "Wish + would diễn tả mong người khác thay đổi hành vi."
+        },
+        {
+          "prompt": "The windows ___ once a week.",
+          "options": [
+            "wash",
+            "are washed",
+            "are washing"
+          ],
+          "answer": 1,
+          "vi": "Các cửa sổ được lau mỗi tuần một lần.",
+          "explain": "Hiện tại đơn bị động."
+        },
+        {
+          "prompt": "A new hospital ___ in this area last year.",
+          "options": [
+            "built",
+            "was built",
+            "has built"
+          ],
+          "answer": 1,
+          "vi": "Một bệnh viện mới đã được xây ở khu vực này năm ngoái.",
+          "explain": "Quá khứ đơn bị động."
+        },
+        {
+          "prompt": "He said he ___ the answer.",
+          "options": [
+            "knows",
+            "knew",
+            "has known"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy nói rằng anh ấy biết câu trả lời.",
+          "explain": "Câu gián tiếp lùi thì: know → knew."
+        },
+        {
+          "prompt": "Let's go for a walk, ___?",
+          "options": [
+            "shall we",
+            "will we",
+            "do we"
+          ],
+          "answer": 0,
+          "vi": "Chúng ta đi dạo nhé?",
+          "explain": "Let's + V → shall we?"
+        },
+        {
+          "prompt": "She ___ working here before she got promoted.",
+          "options": [
+            "had been",
+            "has been",
+            "is"
+          ],
+          "answer": 0,
+          "vi": "Cô ấy đã làm việc ở đây trước khi được thăng chức.",
+          "explain": "Quá khứ hoàn thành diễn tả trạng thái trước một mốc quá khứ."
+        },
+        {
+          "prompt": "By 6 o'clock, I ___ for eight hours.",
+          "options": [
+            "will work",
+            "will have been working",
+            "worked"
+          ],
+          "answer": 1,
+          "vi": "Đến 6 giờ, tôi sẽ làm việc được tám tiếng.",
+          "explain": "Tương lai hoàn thành tiếp diễn: will have been + V-ing."
+        }
+      ],
+      "vocab": []
+    },
+    {
+      "topic": "Grammar & Vocab Đề 09",
+      "grammar": [
+        {
+          "prompt": "He rarely ___ late for class.",
+          "options": [
+            "arrive",
+            "arrives",
+            "is arriving"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy hiếm khi đến lớp muộn.",
+          "explain": "Trạng từ tần suất + hiện tại đơn; he + V-s."
+        },
+        {
+          "prompt": "I can't talk now; I ___ dinner.",
+          "options": [
+            "make",
+            "made",
+            "am making"
+          ],
+          "answer": 2,
+          "vi": "Bây giờ tôi không thể nói chuyện; tôi đang nấu bữa tối.",
+          "explain": "Now → hiện tại tiếp diễn."
+        },
+        {
+          "prompt": "Did you ___ the match last night?",
+          "options": [
+            "watch",
+            "watched",
+            "watching"
+          ],
+          "answer": 0,
+          "vi": "Tối qua bạn có xem trận đấu không?",
+          "explain": "Did + động từ nguyên mẫu."
+        },
+        {
+          "prompt": "She has ___ her homework already.",
+          "options": [
+            "do",
+            "did",
+            "done"
+          ],
+          "answer": 2,
+          "vi": "Cô ấy đã làm xong bài tập rồi.",
+          "explain": "Has + V3."
+        },
+        {
+          "prompt": "We ___ in this town since 2018.",
+          "options": [
+            "stay",
+            "stayed",
+            "have stayed"
+          ],
+          "answer": 2,
+          "vi": "Chúng tôi đã ở thị trấn này từ năm 2018.",
+          "explain": "Since + mốc thời gian → hiện tại hoàn thành."
+        },
+        {
+          "prompt": "I ___ when the alarm went off.",
+          "options": [
+            "slept",
+            "was sleeping",
+            "have slept"
+          ],
+          "answer": 1,
+          "vi": "Tôi đang ngủ thì chuông báo thức reo.",
+          "explain": "Quá khứ tiếp diễn + quá khứ đơn."
+        },
+        {
+          "prompt": "By the time the police arrived, the thief ___.",
+          "options": [
+            "escaped",
+            "had escaped",
+            "has escaped"
+          ],
+          "answer": 1,
+          "vi": "Khi cảnh sát đến, tên trộm đã trốn thoát.",
+          "explain": "Quá khứ hoàn thành cho hành động xảy ra trước."
+        },
+        {
+          "prompt": "She ___ for the company since 9 a.m.",
+          "options": [
+            "works",
+            "has been working",
+            "worked"
+          ],
+          "answer": 1,
+          "vi": "Cô ấy đã làm việc cho công ty từ 9 giờ sáng.",
+          "explain": "Hiện tại hoàn thành tiếp diễn nhấn mạnh thời lượng."
+        },
+        {
+          "prompt": "I think our team ___ the game.",
+          "options": [
+            "wins",
+            "will win",
+            "won"
+          ],
+          "answer": 1,
+          "vi": "Tôi nghĩ đội chúng ta sẽ thắng trận đấu.",
+          "explain": "Dự đoán → will."
+        },
+        {
+          "prompt": "They ___ to move house next month.",
+          "options": [
+            "are planning",
+            "planned",
+            "have planned"
+          ],
+          "answer": 0,
+          "vi": "Họ đang dự định chuyển nhà vào tháng tới.",
+          "explain": "Hiện tại tiếp diễn diễn tả kế hoạch hiện tại."
+        },
+        {
+          "prompt": "At 10 tomorrow morning, I ___ an interview.",
+          "options": [
+            "have",
+            "will be having",
+            "had"
+          ],
+          "answer": 1,
+          "vi": "10 giờ sáng mai, tôi sẽ đang tham gia phỏng vấn.",
+          "explain": "Tương lai tiếp diễn."
+        },
+        {
+          "prompt": "By the end of the year, she ___ enough money.",
+          "options": [
+            "will save",
+            "will have saved",
+            "saves"
+          ],
+          "answer": 1,
+          "vi": "Đến cuối năm, cô ấy sẽ tiết kiệm đủ tiền.",
+          "explain": "By + mốc tương lai → tương lai hoàn thành."
+        },
+        {
+          "prompt": "He ___ play the piano when he was a child.",
+          "options": [
+            "use to",
+            "used to",
+            "was used to"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy từng chơi piano khi còn nhỏ.",
+          "explain": "Used to + V diễn tả thói quen quá khứ."
+        },
+        {
+          "prompt": "I ___ the book before I watched the film.",
+          "options": [
+            "read",
+            "had read",
+            "have read"
+          ],
+          "answer": 1,
+          "vi": "Tôi đã đọc cuốn sách trước khi xem phim.",
+          "explain": "Đọc xảy ra trước xem phim trong quá khứ → quá khứ hoàn thành."
+        },
+        {
+          "prompt": "If you don't water plants, they ___.",
+          "options": [
+            "die",
+            "will die",
+            "would die"
+          ],
+          "answer": 0,
+          "vi": "Nếu bạn không tưới cây, chúng sẽ chết.",
+          "explain": "Điều kiện loại 0 diễn tả quy luật chung."
+        },
+        {
+          "prompt": "If it is sunny, we ___ cycling.",
+          "options": [
+            "go",
+            "went",
+            "will go"
+          ],
+          "answer": 2,
+          "vi": "Nếu trời nắng, chúng tôi sẽ đi đạp xe.",
+          "explain": "Điều kiện loại 1."
+        },
+        {
+          "prompt": "If she were more confident, she ___ for the position.",
+          "options": [
+            "applies",
+            "will apply",
+            "would apply"
+          ],
+          "answer": 2,
+          "vi": "Nếu tự tin hơn, cô ấy sẽ ứng tuyển vị trí đó.",
+          "explain": "Điều kiện loại 2."
+        },
+        {
+          "prompt": "If I had seen your message, I ___ sooner.",
+          "options": [
+            "would reply",
+            "would have replied",
+            "will reply"
+          ],
+          "answer": 1,
+          "vi": "Nếu tôi nhìn thấy tin nhắn của bạn thì tôi đã trả lời sớm hơn.",
+          "explain": "Điều kiện loại 3."
+        },
+        {
+          "prompt": "I wish I ___ how to drive.",
+          "options": [
+            "know",
+            "knew",
+            "had known"
+          ],
+          "answer": 1,
+          "vi": "Tôi ước mình biết lái xe.",
+          "explain": "Wish + quá khứ đơn cho điều trái với hiện tại."
+        },
+        {
+          "prompt": "The school ___ in 1995.",
+          "options": [
+            "founded",
+            "was founded",
+            "has founded"
+          ],
+          "answer": 1,
+          "vi": "Ngôi trường được thành lập năm 1995.",
+          "explain": "Quá khứ đơn bị động."
+        },
+        {
+          "prompt": "Dinner ___ when we got home.",
+          "options": [
+            "was being prepared",
+            "prepared",
+            "has prepared"
+          ],
+          "answer": 0,
+          "vi": "Bữa tối đang được chuẩn bị khi chúng tôi về nhà.",
+          "explain": "Quá khứ tiếp diễn bị động: was being + V3."
+        },
+        {
+          "prompt": "She asked me whether I ___ the film.",
+          "options": [
+            "like",
+            "liked",
+            "will like"
+          ],
+          "answer": 1,
+          "vi": "Cô ấy hỏi tôi có thích bộ phim không.",
+          "explain": "Câu hỏi gián tiếp lùi thì: like → liked."
+        },
+        {
+          "prompt": "Nobody called, ___?",
+          "options": [
+            "did they",
+            "didn't they",
+            "was it"
+          ],
+          "answer": 0,
+          "vi": "Không ai gọi cả, đúng không?",
+          "explain": "Nobody mang nghĩa phủ định → đuôi khẳng định; they."
+        },
+        {
+          "prompt": "He ___ for an hour before the bus came.",
+          "options": [
+            "waited",
+            "had been waiting",
+            "has waited"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy đã đợi một tiếng trước khi xe buýt đến.",
+          "explain": "Quá khứ hoàn thành tiếp diễn nhấn mạnh thời lượng trước mốc quá khứ."
+        },
+        {
+          "prompt": "By next December, they ___ married for 20 years.",
+          "options": [
+            "will be",
+            "will have been",
+            "are"
+          ],
+          "answer": 1,
+          "vi": "Đến tháng Mười Hai năm sau, họ sẽ kết hôn được 20 năm.",
+          "explain": "Tương lai hoàn thành với trạng thái kéo dài đến mốc tương lai."
+        }
+      ],
+      "vocab": []
+    },
+    {
+      "topic": "Grammar & Vocab Đề 10",
+      "grammar": [
+        {
+          "prompt": "My brother always ___ his room on Saturdays.",
+          "options": [
+            "tidy",
+            "tidies",
+            "is tidying"
+          ],
+          "answer": 1,
+          "vi": "Anh/em trai tôi luôn dọn phòng vào thứ Bảy.",
+          "explain": "Hiện tại đơn; chủ ngữ số ít."
+        },
+        {
+          "prompt": "Listen! Someone ___ at the door.",
+          "options": [
+            "knocks",
+            "knocked",
+            "is knocking"
+          ],
+          "answer": 2,
+          "vi": "Nghe này! Ai đó đang gõ cửa.",
+          "explain": "Listen! báo hiệu hiện tại tiếp diễn."
+        },
+        {
+          "prompt": "We ___ our old teacher yesterday.",
+          "options": [
+            "meet",
+            "met",
+            "have met"
+          ],
+          "answer": 1,
+          "vi": "Hôm qua chúng tôi đã gặp giáo viên cũ.",
+          "explain": "Yesterday → quá khứ đơn."
+        },
+        {
+          "prompt": "I have never ___ such a beautiful place.",
+          "options": [
+            "see",
+            "saw",
+            "seen"
+          ],
+          "answer": 2,
+          "vi": "Tôi chưa từng thấy nơi nào đẹp như vậy.",
+          "explain": "Have + V3."
+        },
+        {
+          "prompt": "He ___ here for six months.",
+          "options": [
+            "works",
+            "worked",
+            "has worked"
+          ],
+          "answer": 2,
+          "vi": "Anh ấy đã làm việc ở đây được sáu tháng.",
+          "explain": "For + khoảng thời gian → hiện tại hoàn thành."
+        },
+        {
+          "prompt": "The children ___ outside when it started to rain.",
+          "options": [
+            "played",
+            "were playing",
+            "have played"
+          ],
+          "answer": 1,
+          "vi": "Bọn trẻ đang chơi bên ngoài thì trời bắt đầu mưa.",
+          "explain": "Quá khứ tiếp diễn bị hành động khác xen vào."
+        },
+        {
+          "prompt": "She ___ the tickets before the concert began.",
+          "options": [
+            "had bought",
+            "bought",
+            "has bought"
+          ],
+          "answer": 0,
+          "vi": "Cô ấy đã mua vé trước khi buổi hòa nhạc bắt đầu.",
+          "explain": "Quá khứ hoàn thành cho hành động xảy ra trước."
+        },
+        {
+          "prompt": "I ___ all afternoon, so I'm exhausted.",
+          "options": [
+            "study",
+            "studied",
+            "have been studying"
+          ],
+          "answer": 2,
+          "vi": "Tôi đã học suốt buổi chiều nên kiệt sức.",
+          "explain": "Hiện tại hoàn thành tiếp diễn nhấn mạnh quá trình."
+        },
+        {
+          "prompt": "Don't worry. I ___ you with your bags.",
+          "options": [
+            "help",
+            "helped",
+            "will help"
+          ],
+          "answer": 2,
+          "vi": "Đừng lo. Tôi sẽ giúp bạn mang túi.",
+          "explain": "Quyết định/lời đề nghị ngay lúc nói → will."
+        },
+        {
+          "prompt": "They ___ a new shopping centre near here next year.",
+          "options": [
+            "are going to build",
+            "built",
+            "have built"
+          ],
+          "answer": 0,
+          "vi": "Họ dự định xây một trung tâm mua sắm mới gần đây vào năm sau.",
+          "explain": "Be going to diễn tả dự định."
+        },
+        {
+          "prompt": "At 9 p.m. tonight, she ___ for her test.",
+          "options": [
+            "will study",
+            "will be studying",
+            "studied"
+          ],
+          "answer": 1,
+          "vi": "Lúc 9 giờ tối nay, cô ấy sẽ đang ôn thi.",
+          "explain": "Tương lai tiếp diễn."
+        },
+        {
+          "prompt": "By Friday, we ___ the project.",
+          "options": [
+            "finish",
+            "will finish",
+            "will have finished"
+          ],
+          "answer": 2,
+          "vi": "Đến thứ Sáu, chúng tôi sẽ hoàn thành dự án.",
+          "explain": "By + mốc tương lai → tương lai hoàn thành."
+        },
+        {
+          "prompt": "I ___ visit my cousins every summer when I was young.",
+          "options": [
+            "used to",
+            "am used to",
+            "use to"
+          ],
+          "answer": 0,
+          "vi": "Khi còn nhỏ, tôi thường đến thăm anh chị em họ mỗi mùa hè.",
+          "explain": "Used to + V chỉ thói quen quá khứ."
+        },
+        {
+          "prompt": "The students ___ before the teacher entered.",
+          "options": [
+            "left",
+            "had left",
+            "have left"
+          ],
+          "answer": 1,
+          "vi": "Học sinh đã rời đi trước khi giáo viên bước vào.",
+          "explain": "Quá khứ hoàn thành."
+        },
+        {
+          "prompt": "If you press this button, the machine ___.",
+          "options": [
+            "starts",
+            "will start",
+            "would start"
+          ],
+          "answer": 0,
+          "vi": "Nếu bạn nhấn nút này, máy sẽ khởi động.",
+          "explain": "Điều kiện loại 0: sự thật/quy trình."
+        },
+        {
+          "prompt": "If we leave now, we ___ on time.",
+          "options": [
+            "arrive",
+            "would arrive",
+            "will arrive"
+          ],
+          "answer": 2,
+          "vi": "Nếu chúng ta đi bây giờ, chúng ta sẽ đến đúng giờ.",
+          "explain": "Điều kiện loại 1."
+        },
+        {
+          "prompt": "If I had more money, I ___ around the world.",
+          "options": [
+            "travel",
+            "will travel",
+            "would travel"
+          ],
+          "answer": 2,
+          "vi": "Nếu có nhiều tiền hơn, tôi sẽ đi du lịch vòng quanh thế giới.",
+          "explain": "Điều kiện loại 2."
+        },
+        {
+          "prompt": "If he had listened carefully, he ___ the instructions.",
+          "options": [
+            "would understand",
+            "would have understood",
+            "will understand"
+          ],
+          "answer": 1,
+          "vi": "Nếu anh ấy nghe kỹ thì đã hiểu hướng dẫn rồi.",
+          "explain": "Điều kiện loại 3."
+        },
+        {
+          "prompt": "I wish I ___ so much time on my phone.",
+          "options": [
+            "don't spend",
+            "didn't spend",
+            "haven't spent"
+          ],
+          "answer": 1,
+          "vi": "Tôi ước mình không dành quá nhiều thời gian cho điện thoại.",
+          "explain": "Wish + quá khứ đơn cho mong muốn trái hiện tại."
+        },
+        {
+          "prompt": "The classroom ___ every afternoon.",
+          "options": [
+            "sweeps",
+            "is swept",
+            "is sweeping"
+          ],
+          "answer": 1,
+          "vi": "Lớp học được quét mỗi buổi chiều.",
+          "explain": "Hiện tại đơn bị động."
+        },
+        {
+          "prompt": "The missing painting ___ by the police last night.",
+          "options": [
+            "found",
+            "was found",
+            "has found"
+          ],
+          "answer": 1,
+          "vi": "Bức tranh bị mất đã được cảnh sát tìm thấy tối qua.",
+          "explain": "Quá khứ đơn bị động."
+        },
+        {
+          "prompt": "He said that he ___ already eaten.",
+          "options": [
+            "has",
+            "had",
+            "will have"
+          ],
+          "answer": 1,
+          "vi": "Anh ấy nói rằng anh ấy đã ăn rồi.",
+          "explain": "Câu gián tiếp lùi thì: has eaten → had eaten."
+        },
+        {
+          "prompt": "You haven't met my sister, ___?",
+          "options": [
+            "have you",
+            "haven't you",
+            "did you"
+          ],
+          "answer": 0,
+          "vi": "Bạn chưa gặp chị/em gái tôi, đúng không?",
+          "explain": "Vế phủ định → đuôi khẳng định."
+        },
+        {
+          "prompt": "When I arrived, they ___ for more than an hour.",
+          "options": [
+            "waited",
+            "had been waiting",
+            "have waited"
+          ],
+          "answer": 1,
+          "vi": "Khi tôi đến, họ đã chờ hơn một tiếng.",
+          "explain": "Quá khứ hoàn thành tiếp diễn."
+        },
+        {
+          "prompt": "By 2040, people ___ more electric cars.",
+          "options": [
+            "will use",
+            "will have used",
+            "used"
+          ],
+          "answer": 1,
+          "vi": "Đến năm 2040, mọi người sẽ sử dụng nhiều ô tô điện hơn.",
+          "explain": "By + mốc tương lai → tương lai hoàn thành."
+        }
+      ],
+      "vocab": []
+    }
+  ],
+  "rules": [
+    [
+      "ought to + V",
+      "should + V (không có “to”)"
+    ],
+    [
+      "can’t have + V3",
+      "chắc chắn không thể đã xảy ra; must have + V3: chắc chắn đã xảy ra"
+    ],
+    [
+      "Điều kiện loại 3",
+      "If + had + V3, would have + V3"
+    ],
+    [
+      "Điều kiện hỗn hợp",
+      "If + had + V3, would + V (kết quả ở hiện tại)"
+    ],
+    [
+      "I wish + had + V3",
+      "tiếc nuối quá khứ; I wish + S + would + V: mong ai đó đổi hành vi"
+    ],
+    [
+      "Although + mệnh đề",
+      "despite / in spite of + danh từ hoặc V-ing"
+    ],
+    [
+      "Hiện tại tiếp diễn",
+      "dùng cho kế hoạch đã sắp xếp trong tương lai"
+    ],
+    [
+      "Câu hỏi đuôi",
+      "vế phủ định (kể cả “no one”) → đuôi khẳng định; mệnh lệnh → will you?"
+    ],
+    [
+      "all of whom",
+      "giới từ đứng trước whom"
+    ],
+    [
+      "is said to have + V3",
+      "người ta nói rằng (việc đã xảy ra)"
+    ],
+    [
+      "Câu gián tiếp",
+      "will lùi thành would; việc xảy ra trước → had + V3"
+    ]
+  ]
+}

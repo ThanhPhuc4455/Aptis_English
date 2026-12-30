@@ -638,7 +638,7 @@ def render_home_sections(user, is_admin=False, part2_html=""):
         "<div class='skill-card'><div class='skill-ico sk-listening'>🎧</div><div><strong>Listening</strong><br><small style='color:var(--muted)'>40p • Sắp mở</small></div></div>"
         "<div class='skill-card'><div class='skill-ico sk-writing'>✏️</div><div><strong>Writing</strong><br><small style='color:var(--muted)'>50p • Sắp mở</small></div></div>"
         "<div class='skill-card'><div class='skill-ico sk-speaking'>🎙️</div><div><strong>Speaking</strong><br><small style='color:var(--muted)'>12p • Sắp mở</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-gv'>文A</div><div><strong>Grammar &amp; Vocab</strong><br><small style='color:var(--muted)'>25p • Sắp mở</small></div></div>"
+        "<a class='skill-card active' href='/gv' style='border-color:#fda4af'><div class='skill-ico sk-gv'>文A</div><div><strong style='color:var(--ink)'>Grammar &amp; Vocab</strong><br><small style='color:var(--muted)'>25p • 10 đề sẵn</small></div></a>"
         "</div>"
     )
     bar = (
