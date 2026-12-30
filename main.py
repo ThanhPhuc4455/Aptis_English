@@ -165,7 +165,9 @@ def _clean_part2_lines(lines):
 
 def parse(text):
     """Tách các bài Part 2: dạng 'Topic:' hoặc dạng mục '01. Tên bài' (PDF bảng)."""
-    text = text.replace("\u200b", "").replace("\xa0", " ")
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u200b", "").replace("\xa0", " ")
+    text = re.sub(r"(?im)^.*APTIS GENERAL\s*\|\s*READING PRACTICE.*$", "", text)
+    text = re.sub(r"(?im)^.*READING PART 2\s*&\s*3\s*[•·\-]\s*\d+.*$", "", text)
     out = []
     topic_blocks = re.split(r"(?im)^\s*topic\s*:", text)
     if len(topic_blocks) > 1:
@@ -286,6 +288,8 @@ def paste_text(req: Request, raw_text: str = Form()):
     return _import_plain_text(raw_text)
 
 def _import_plain_text(text):
+    if not text or not text.strip():
+        return go("/admin?msg=File không có chữ (có thể là PDF scan/ảnh). Hãy dùng mục Nhập từ nhiều ảnh hoặc lưu vào Kho đề.")
     if "reading_ai" in globals():
         found_p3 = reading_ai.parse_part3_text(text)
         if found_p3:
@@ -293,6 +297,8 @@ def _import_plain_text(text):
                 q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(3, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
             return go(f"/admin?msg=Đã tách {len(found_p3)} bài Reading Part 3. Mở từng bài để kiểm tra và duyệt.")
     found = parse(text)
+    if not found:
+        return go("/admin?msg=Đã đọc được chữ nhưng chưa nhận diện được cấu trúc Part 2 (Topic: hoặc 01. ...) hay Part 3 (ĐỀ 1...).")
     for topic, s in found:
         q("INSERT INTO lessons(topic,sentences) VALUES(?,?)", topic, json.dumps(s, ensure_ascii=False))
     return go(f"/admin?msg=Đã tách {len(found)} bài. Mở từng bài để kiểm tra và duyệt.")
