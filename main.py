@@ -190,6 +190,7 @@ def page(req, title, body):
         nav += lnk("/study", "Học tập", lambda p: p == "/study" or (p.startswith("/study/") and not p.startswith("/study/notes")))
         nav += lnk("/study/notes", "Sổ tay", lambda p: p.startswith("/study/notes"))
         nav += lnk("/reading/mock", "Thi thử (5 Qs)", lambda p: p.startswith("/reading/mock"))
+        nav += lnk("/gv", "G&amp;V", lambda p: p.startswith("/gv"))
         nav += f"<div class='nav-right'><span class='user-pill'>{escape(u)}</span><a href='/logout'>Đăng xuất</a></div>"
     return HTMLResponse(f"<!doctype html><html lang='vi'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{escape(title)}</title><style>{CSS}</style><nav>{nav}</nav><h1>{escape(title)}</h1>{body}</html>")
 
@@ -808,3 +809,4 @@ import library
 import reading_ai
 import reading_mock
 import study
+import gv
