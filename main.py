@@ -191,3 +191,5 @@ def save(req: Request, i: int, topic: str = Form(), text: str = Form(), action: 
     else:
         q("INSERT INTO lessons(topic,sentences,approved) VALUES(?,?,?)", *args)
     return go("/admin?msg=" + ("Đã duyệt" if ok else "Đã lưu nháp"))
+
+import library
