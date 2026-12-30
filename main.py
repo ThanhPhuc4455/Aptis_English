@@ -1,0 +1,193 @@
+import os, re, io, json, random, secrets, sqlite3, hashlib, hmac
+from html import escape
+from fastapi import FastAPI, Request, Form, UploadFile, File, HTTPException
+from fastapi.responses import HTMLResponse, RedirectResponse
+from starlette.middleware.sessions import SessionMiddleware
+from dotenv import load_dotenv
+
+load_dotenv()
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+app = FastAPI()
+app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY") or secrets.token_hex(32))
+DB = os.getenv("DB_PATH", "aptis.db")
+
+def q(sql, *args):
+    con = sqlite3.connect(DB)
+    con.row_factory = sqlite3.Row
+    with con:
+        rows = con.execute(sql, args).fetchall()
+    con.close()
+    return rows
+
+def hash_pw(pw, salt=None):
+    salt = salt or secrets.token_hex(16)
+    return salt + "$" + hashlib.pbkdf2_hmac("sha256", pw.encode(), salt.encode(), 200000).hex()
+
+q("CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pw TEXT, role TEXT)")
+q("CREATE TABLE IF NOT EXISTS lessons(id INTEGER PRIMARY KEY, topic TEXT, sentences TEXT, approved INTEGER DEFAULT 0)")
+q("CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY, user TEXT, lesson INTEGER, score INTEGER, total INTEGER, at TEXT DEFAULT (datetime('now','localtime')))")
+if ADMIN_PASSWORD:
+    q("INSERT OR REPLACE INTO users VALUES('admin',?,'admin')", hash_pw(ADMIN_PASSWORD))
+
+CSS = """body{font-family:system-ui,sans-serif;max-width:42rem;margin:auto;padding:1rem;background:#f5f8fb;color:#14263a}
+a{color:#0b5cad}nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #14263a;padding-bottom:.5rem}
+input,textarea,button{font:inherit;padding:.6rem;box-sizing:border-box;max-width:100%}textarea{width:100%}
+button{background:#0b5cad;color:#fff;border:0;border-radius:6px;cursor:pointer}
+li,.first{background:#fff;border:1px solid #c3d2e0;border-radius:6px;padding:.7rem;margin:.4rem 0}
+li.move{cursor:grab}.ok{border-left:6px solid #16803c}.no{border-left:6px solid #c0262d}"""
+
+def page(req, title, body):
+    u = req.session.get("user")
+    nav = "<a href='/'>Bài Reading</a>"
+    if req.session.get("role") == "admin":
+        nav += "<a href='/admin'>Quản lý đề</a>"
+    nav += f"<span>{escape(u)}</span><a href='/logout'>Đăng xuất</a>" if u else "<a href='/login'>Đăng nhập</a>"
+    return HTMLResponse(f"<!doctype html><html lang='vi'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{escape(title)}</title><style>{CSS}</style><nav>{nav}</nav><h1>{escape(title)}</h1>{body}</html>")
+
+def go(url):
+    return RedirectResponse(url, 303)
+
+def need_admin(req):
+    if req.session.get("role") != "admin":
+        raise HTTPException(403, "Chỉ admin được vào")
+
+@app.get("/login")
+def login_page(req: Request, msg: str = ""):
+    form = lambda act, label: f"<form method='post' action='{act}'><h2>{label}</h2><input name='name' placeholder='Tên đăng nhập' required> <input name='pw' type='password' placeholder='Mật khẩu' required> <button>{label}</button></form>"
+    return page(req, "Tài khoản", f"<p>{escape(msg)}</p>" + form("/login", "Đăng nhập") + form("/register", "Đăng ký học viên"))
+
+@app.post("/login")
+def login(req: Request, name: str = Form(), pw: str = Form()):
+    r = q("SELECT * FROM users WHERE name=?", name)
+    if not r or not hmac.compare_digest(hash_pw(pw, r[0]["pw"].split("$")[0]), r[0]["pw"]):
+        return go("/login?msg=Sai tên hoặc mật khẩu")
+    req.session.update(user=name, role=r[0]["role"])
+    return go("/")
+
+@app.post("/register")
+def register(name: str = Form(), pw: str = Form()):
+    if name.lower() == "admin" or len(pw) < 6 or q("SELECT 1 FROM users WHERE name=?", name):
+        return go("/login?msg=Tên đã dùng hoặc mật khẩu dưới 6 ký tự")
+    q("INSERT INTO users VALUES(?,?,'student')", name, hash_pw(pw))
+    return go("/login?msg=Đăng ký xong, mời đăng nhập")
+
+@app.get("/logout")
+def logout(req: Request):
+    req.session.clear()
+    return go("/login")
+
+@app.get("/")
+def home(req: Request):
+    u = req.session.get("user")
+    if not u:
+        return go("/login")
+    rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
+    items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {'Điểm cao nhất: ' + r['best'] if r['best'] else ''}</li>" for r in rows)
+    return page(req, "Reading Part 2", f"<ul>{items}</ul>" if rows else "<p>Chưa có bài nào được duyệt.</p>")
+
+def get_lesson(req, i):
+    r = q("SELECT * FROM lessons WHERE id=?", i)
+    if not r or not (r[0]["approved"] or req.session.get("role") == "admin"):
+        raise HTTPException(404)
+    return r[0], json.loads(r[0]["sentences"])
+
+@app.get("/do/{i}")
+def do(req: Request, i: int):
+    if not req.session.get("user"):
+        return go("/login")
+    lesson, s = get_lesson(req, i)
+    order = list(range(1, len(s)))
+    random.shuffle(order)
+    items = "".join(f"<li class='move' data-i='{k}'>☰ {escape(s[k])}</li>" for k in order)
+    return page(req, lesson["topic"], f"""<p>Kéo thả các câu theo đúng thứ tự.</p><div class='first'>{escape(s[0])}</div><ul id='list'>{items}</ul>
+<form method='post' onsubmit="order.value=[...list.children].map(x=>x.dataset.i).join()"><input type='hidden' name='order'><button>Nộp bài</button></form>
+<script src='https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js'></script><script>new Sortable(list,{{animation:150}})</script>""")
+
+@app.post("/do/{i}")
+def grade(req: Request, i: int, order: str = Form()):
+    u = req.session.get("user")
+    if not u:
+        return go("/login")
+    lesson, s = get_lesson(req, i)
+    try:
+        ids = [int(x) for x in order.split(",")]
+        assert sorted(ids) == list(range(1, len(s)))
+    except (ValueError, AssertionError):
+        raise HTTPException(400, "Bài nộp không hợp lệ")
+    marks = [s[k] == s[pos] for pos, k in enumerate(ids, 1)]
+    q("INSERT INTO results(user,lesson,score,total) VALUES(?,?,?,?)", u, i, sum(marks), len(marks))
+    yours = "".join(f"<li class='{'ok' if m else 'no'}'>{'Đúng' if m else 'Sai'}: {escape(s[k])}</li>" for k, m in zip(ids, marks))
+    right = "".join(f"<li>{escape(x)}</li>" for x in s[1:])
+    return page(req, f"{lesson['topic']}: {sum(marks)}/{len(marks)}", f"<ol>{yours}</ol><h2>Đáp án</h2><div class='first'>{escape(s[0])}</div><ol>{right}</ol><a href='/do/{i}'>Làm lại</a>")
+
+def parse(text):
+    """Tách các bài: dòng 'Topic:', câu mở đầu, rồi các câu đánh số."""
+    out = []
+    for block in re.split(r"(?im)^\s*topic\s*:", text)[1:]:
+        lines = [l.strip() for l in block.splitlines() if l.strip()]
+        if not lines:
+            continue
+        sents, numbered = [], False
+        for l in lines[1:]:
+            m = re.match(r"\d+\s*[.)]\s*(.*)", l)
+            if m or not sents:
+                sents.append(m.group(1) if m else l)
+                numbered = numbered or bool(m)
+            else:
+                sents[-1] += " " + l
+        out.append((lines[0], sents))
+    return out
+
+def read_file(name, data):
+    name = name.lower()
+    if name.endswith(".docx"):
+        from docx import Document
+        return "\n".join(p.text for p in Document(io.BytesIO(data)).paragraphs)
+    if name.endswith(".pdf"):
+        import fitz
+        return "\n".join(p.get_text() for p in fitz.open(stream=data, filetype="pdf"))
+    if name.endswith(".txt"):
+        return data.decode("utf-8-sig")
+    raise HTTPException(400, "Chỉ nhận .docx, .pdf (có chữ) hoặc .txt")
+
+@app.get("/admin")
+def admin(req: Request, msg: str = ""):
+    need_admin(req)
+    body = f"<p>{escape(msg)}</p><form method='post' action='/admin/upload' enctype='multipart/form-data'><input type='file' name='file' accept='.docx,.pdf,.txt' required> <button>Tải đề lên</button></form><p><a href='/admin/edit/0'>Thêm bài thủ công</a></p><ul>"
+    for r in q("SELECT * FROM lessons ORDER BY approved,id"):
+        n = len(json.loads(r["sentences"]))
+        body += f"<li><a href='/admin/edit/{r['id']}'>{escape(r['topic'])}</a> ({n} câu, {'đã duyệt' if r['approved'] else 'chờ duyệt'})</li>"
+    return page(req, "Quản lý đề", body + "</ul>")
+
+@app.post("/admin/upload")
+def upload(req: Request, file: UploadFile = File()):
+    need_admin(req)
+    found = parse(read_file(file.filename, file.file.read()))
+    for topic, s in found:
+        q("INSERT INTO lessons(topic,sentences) VALUES(?,?)", topic, json.dumps(s, ensure_ascii=False))
+    return go(f"/admin?msg=Đã tách {len(found)} bài. Mở từng bài để kiểm tra và duyệt.")
+
+@app.get("/admin/edit/{i}")
+def edit(req: Request, i: int):
+    need_admin(req)
+    r = q("SELECT * FROM lessons WHERE id=?", i)
+    topic, s = (r[0]["topic"], json.loads(r[0]["sentences"])) if r else ("", [])
+    warn = "" if len(s) == 6 else f"<p class='first no'>Bài đang có {len(s)} câu, dạng này thường cần 6 câu.</p>"
+    return page(req, "Sửa đề", f"""{warn}<form method='post'><input name='topic' value='{escape(topic)}' placeholder='Topic' required>
+<p>Mỗi dòng một câu theo đúng thứ tự, dòng đầu là câu mở đầu.</p><textarea name='text' rows='12' required>{escape(chr(10).join(s))}</textarea>
+<button name='action' value='approve'>Lưu và duyệt</button> <button name='action' value='draft'>Lưu nháp</button> <button name='action' value='delete'>Xóa bài</button></form>""")
+
+@app.post("/admin/edit/{i}")
+def save(req: Request, i: int, topic: str = Form(), text: str = Form(), action: str = Form()):
+    need_admin(req)
+    s = [l.strip() for l in text.splitlines() if l.strip()]
+    if action == "delete":
+        q("DELETE FROM lessons WHERE id=?", i)
+        return go("/admin?msg=Đã xóa bài")
+    ok = int(action == "approve" and len(s) >= 3)
+    args = (topic, json.dumps(s, ensure_ascii=False), ok)
+    if i:
+        q("UPDATE lessons SET topic=?,sentences=?,approved=? WHERE id=?", *args, i)
+    else:
+        q("INSERT INTO lessons(topic,sentences,approved) VALUES(?,?,?)", *args)
+    return go("/admin?msg=" + ("Đã duyệt" if ok else "Đã lưu nháp"))
