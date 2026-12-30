@@ -129,6 +129,20 @@ def grade(req: Request, i: int, order: str = Form()):
     right = "".join(f"<li>{escape(x)}</li>" for x in s[1:])
     return page(req, f"{lesson['topic']}: {sum(marks)}/{len(marks)}", f"<ol>{yours}</ol><h2>Đáp án</h2><div class='first'>{escape(s[0])}</div><ol>{right}</ol><a href='/do/{i}'>Làm lại</a>")
 
+def _split_sentences(lines):
+    """Gộp các dòng bị ngắt giữa chừng khi có đánh số 0./O./1..5.; giữ nguyên từng dòng nếu không đánh số."""
+    has_num = any(re.match(r"^(?:\d{1,2}|O)\s*[.)]\s*", l) for l in lines)
+    if not has_num:
+        return [l for l in lines if l]
+    sents = []
+    for l in lines:
+        m = re.match(r"^(?:\d{1,2}|O)\s*[.)]\s*(.*)$", l)
+        if m or not sents:
+            sents.append((m.group(1) if m else l).strip())
+        else:
+            sents[-1] = (sents[-1] + " " + l).strip()
+    return [s for s in sents if s]
+
 def parse(text):
     """Tách các bài: dòng 'Topic:', câu mở đầu, rồi các câu đánh số."""
     text = text.replace("\u200b", "").replace("\xa0", " ")
@@ -137,15 +151,7 @@ def parse(text):
         lines = [l.strip() for l in block.splitlines() if l.strip() and not re.match(r"^\d{1,2}:\d{2}$", l.strip())]
         if not lines:
             continue
-        sents = []
-        for l in lines[1:]:
-            m = re.match(r"^(?:\d{1,2}|O)\s*[.)]\s*(.*)$", l)
-            if m or not sents:
-                sents.append((m.group(1) if m else l).strip())
-            else:
-                sents[-1] = (sents[-1] + " " + l).strip()
-        sents = [s for s in sents if s]
-        out.append((lines[0], sents))
+        out.append((lines[0], _split_sentences(lines[1:])))
     return out
 
 def read_file(name, data):
@@ -262,7 +268,8 @@ def edit(req: Request, i: int):
 @app.post("/admin/edit/{i}")
 def save(req: Request, i: int, topic: str = Form(), text: str = Form(), action: str = Form()):
     need_admin(req)
-    s = [l.strip() for l in text.splitlines() if l.strip()]
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    s = _split_sentences(lines)
     if action == "delete":
         q("DELETE FROM lessons WHERE id=?", i)
         return go("/admin?msg=Đã xóa bài")
