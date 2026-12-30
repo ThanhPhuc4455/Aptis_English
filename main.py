@@ -328,6 +328,9 @@ def admin(req: Request, msg: str = ""):
         "<form method='post' action='/admin/all/bulk' class='row' style='margin-top:.5rem'>"
         "<button name='action' value='approve_all' style='background:#16803c'>Duyệt tất cả chờ duyệt</button>"
         "<button name='action' value='delete_drafts' style='background:#c0262d' onclick=\"return confirm('Xóa tất cả bài đang chờ duyệt (Part 1, 2, 3, 4)?')\">Xóa tất cả chờ duyệt</button>"
+        "</form>"
+        "<form method='post' action='/admin/dedupe' class='row' style='margin-top:.45rem'>"
+        "<button style='background:#b45309' onclick=\"return confirm('Tự động giữ lại 1 bản tốt nhất (ưu tiên đã duyệt, đủ câu nhất) và xóa các đề trùng tên?')\">Dọn đề trùng lặp (Part 1, 2, 3, 4)</button>"
         "</form></div>"
         "<h2>Reading Part 2</h2><ul style='list-style:none;padding:0'>"
     )
@@ -344,6 +347,52 @@ def admin(req: Request, msg: str = ""):
         )
     extra = reading_ai.render_admin_sections() if "reading_ai" in globals() else ""
     return page(req, "Quản lý đề", body + "</ul>" + extra)
+
+def _norm_topic(t):
+    return re.sub(r"\s+", " ", (t or "").strip()).lower().rstrip(".")
+
+@app.post("/admin/dedupe")
+def admin_dedupe(req: Request):
+    need_admin(req)
+    # Dedupe Part 2 lessons: keep approved=1 first, then most sentences, then smallest id
+    del_p2 = 0
+    seen_p2 = {}
+    for r in q("SELECT id, topic, sentences, approved FROM lessons ORDER BY id"):
+        key = _norm_topic(r["topic"])
+        if not key:
+            continue
+        score = (int(r["approved"]), len(json.loads(r["sentences"] or "[]")), -int(r["id"]))
+        if key not in seen_p2:
+            seen_p2[key] = (r["id"], score)
+        else:
+            keep_id, keep_score = seen_p2[key]
+            if score > keep_score:
+                q("DELETE FROM lessons WHERE id=?", keep_id)
+                seen_p2[key] = (r["id"], score)
+            else:
+                q("DELETE FROM lessons WHERE id=?", r["id"])
+            del_p2 += 1
+
+    # Dedupe exams (Part 1, 3, 4): group by (skill, part, normalized topic)
+    del_ex = 0
+    seen_ex = {}
+    for r in q("SELECT id, skill, part, topic, data, approved FROM exams ORDER BY id"):
+        key = (r["skill"], int(r["part"]), _norm_topic(r["topic"]))
+        if not key[2]:
+            continue
+        score = (int(r["approved"]), len(r["data"] or ""), -int(r["id"]))
+        if key not in seen_ex:
+            seen_ex[key] = (r["id"], score)
+        else:
+            keep_id, keep_score = seen_ex[key]
+            if score > keep_score:
+                q("DELETE FROM exams WHERE id=?", keep_id)
+                seen_ex[key] = (r["id"], score)
+            else:
+                q("DELETE FROM exams WHERE id=?", r["id"])
+            del_ex += 1
+
+    return go(f"/admin?msg=Đã dọn {del_p2} bài Part 2 và {del_ex} bài Part 1/3/4 trùng lặp.")
 
 @app.post("/admin/all/bulk")
 def bulk_all(req: Request, action: str = Form()):
@@ -421,25 +470,57 @@ def _import_plain_text(text):
     if "reading_ai" in globals():
         found_p3 = reading_ai.parse_part3_text(text)
         if found_p3:
+            existing = {_norm_topic(r["topic"]) for r in q("SELECT topic FROM exams WHERE skill='Reading' AND part=3")}
+            added, skipped = 0, 0
             for topic, pdata, warns in found_p3:
+                k = _norm_topic(topic)
+                if k in existing:
+                    skipped += 1
+                    continue
+                existing.add(k)
                 q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(3, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
-            return go(f"/admin?msg=Đã tách {len(found_p3)} bài Reading Part 3. Mở từng bài để kiểm tra và duyệt.")
+                added += 1
+            return go(f"/admin?msg=Đã tách {added} bài Reading Part 3 (bỏ qua {skipped} bài trùng).")
         found_p4t = reading_ai.parse_part4_titles_text(text)
         if found_p4t:
+            existing = {_norm_topic(r["topic"]) for r in q("SELECT topic FROM exams WHERE skill='Reading' AND part=4")}
+            added, skipped = 0, 0
             for topic, pdata, warns in found_p4t:
+                k = _norm_topic(topic)
+                if k in existing:
+                    skipped += 1
+                    continue
+                existing.add(k)
                 q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',4,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(4, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
-            return go(f"/admin?msg=Đã tách {len(found_p4t)} bài Reading Part 4 (học thuộc 7 tiêu đề). Mở từng bài để kiểm tra và duyệt.")
+                added += 1
+            return go(f"/admin?msg=Đã tách {added} bài Reading Part 4 (bỏ qua {skipped} bài trùng).")
     found = parse(text)
     if found:
+        existing = {_norm_topic(r["topic"]) for r in q("SELECT topic FROM lessons")}
+        added, skipped = 0, 0
         for topic, s in found:
+            k = _norm_topic(topic)
+            if k in existing:
+                skipped += 1
+                continue
+            existing.add(k)
             q("INSERT INTO lessons(topic,sentences) VALUES(?,?)", topic, json.dumps(s, ensure_ascii=False))
-        return go(f"/admin?msg=Đã tách {len(found)} bài. Mở từng bài để kiểm tra và duyệt.")
+            added += 1
+        return go(f"/admin?msg=Đã tách {added} bài Part 2 (bỏ qua {skipped} bài trùng).")
     if "reading_ai" in globals():
         found_p1 = reading_ai.parse_part1_text(text)
         if found_p1:
+            existing = {_norm_topic(r["topic"]) for r in q("SELECT topic FROM exams WHERE skill='Reading' AND part=1")}
+            added, skipped = 0, 0
             for topic, pdata, warns in found_p1:
+                k = _norm_topic(topic)
+                if k in existing:
+                    skipped += 1
+                    continue
+                existing.add(k)
                 q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',1,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(1, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
-            return go(f"/admin?msg=Đã tách {len(found_p1)} bài Reading Part 1. Mở từng bài để kiểm tra và duyệt.")
+                added += 1
+            return go(f"/admin?msg=Đã tách {added} bài Reading Part 1 (bỏ qua {skipped} bài trùng).")
     return go("/admin?msg=Đã đọc được chữ nhưng chưa nhận diện được cấu trúc Part 1, Part 2 hay Part 3.")
 
 @app.get("/admin/edit/{i}")
