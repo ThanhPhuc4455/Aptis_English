@@ -390,20 +390,32 @@ def render_admin_sections():
     for r in rows:
         imgs = json.loads(r["images"] or "[]")
         tag = f" • {len(imgs)} ảnh" if imgs else ""
+        tog_val, tog_lbl, tog_bg = ("draft", "Lưu nháp", "#475569") if r["approved"] else ("approve", "Duyệt", "#16803c")
         items += (
-            f"<li><span class='badge'>Part {r['part']}</span> "
+            f"<li style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap'>"
+            f"<div><span class='badge'>Part {r['part']}</span> "
             f"<a href='/admin/exam/{r['id']}'>{escape(r['topic'])}</a> "
-            f"({'đã duyệt' if r['approved'] else 'chờ duyệt'}{tag})</li>"
+            f"<small>({'đã duyệt' if r['approved'] else 'chờ duyệt'}{tag})</small></div>"
+            f"<form method='post' action='/admin/exam/{r['id']}/quick' style='display:flex;gap:.35rem'>"
+            f"<button name='action' value='{tog_val}' style='background:{tog_bg};padding:.35rem .65rem'>{tog_lbl}</button>"
+            f"<button name='action' value='delete' style='background:#c0262d;padding:.35rem .65rem' onclick=\"return confirm('Xóa bài này?')\">Xóa</button>"
+            f"</form></li>"
         )
+    bulk = (
+        "<form method='post' action='/admin/exams/bulk' class='row' style='margin-top:.5rem'>"
+        "<button name='action' value='approve_all' style='background:#16803c'>Duyệt tất cả chờ duyệt</button>"
+        "<button name='action' value='delete_drafts' style='background:#c0262d' onclick=\"return confirm('Xóa tất cả bài Reading Part 1,3,4 đang chờ duyệt?')\">Xóa tất cả chờ duyệt</button>"
+        "</form>"
+    ) if rows else ""
     return (
-        "<div class='card'><strong>Reading Part 1, 3, 4 & Nhập đề từ ảnh (AI)</strong>"
+        "<div class='card'><strong>Reading Part 1, 3, 4 & Nhập đề từ ảnh/file</strong>"
         "<div class='row'>"
-        "<a href='/admin/import'><button type='button'>Nhập từ nhiều ảnh (AI)</button></a>"
+        "<a href='/admin/import'><button type='button'>Nhập từ nhiều ảnh / file (AI)</button></a>"
         "<a href='/admin/exam/0?part=1'><button type='button'>+ Thêm Part 1</button></a>"
         "<a href='/admin/exam/0?part=3'><button type='button'>+ Thêm Part 3</button></a>"
         "<a href='/admin/exam/0?part=4'><button type='button'>+ Thêm Part 4</button></a>"
-        "</div></div>"
-        f"<ul>{items}</ul>"
+        "</div>" + bulk + "</div>"
+        f"<ul style='list-style:none;padding:0'>{items}</ul>"
     )
 
 @app.get("/admin/import")
@@ -690,6 +702,45 @@ def edit_exam(req: Request, i: int, part: int = 1, msg: str = ""):
     else:
         body = warn_html + form_html
     return main.page(req, f"Sửa Reading {READING_PART_NAMES.get(part, f'Part {part}')}", body)
+
+@app.post("/admin/exam/{i}/quick")
+def quick_exam(req: Request, i: int, action: str = Form()):
+    need_admin(req)
+    r = q("SELECT * FROM exams WHERE id=?", i)
+    if not r:
+        raise HTTPException(404)
+    if action == "delete":
+        q("DELETE FROM exams WHERE id=?", i)
+        return go("/admin?msg=" + urllib.parse.quote("Đã xóa bài"))
+    if action == "draft":
+        q("UPDATE exams SET approved=0 WHERE id=?", i)
+        return go("/admin?msg=" + urllib.parse.quote("Đã chuyển về nháp"))
+    if action == "approve":
+        row = r[0]
+        err = validate_for_approve(row["part"], row["topic"], normalize_data(row["part"], json.loads(row["data"])))
+        if err:
+            return go(f"/admin/exam/{i}?msg=" + urllib.parse.quote(f"Chưa thể duyệt ({err})"))
+        q("UPDATE exams SET approved=1 WHERE id=?", i)
+        return go("/admin?msg=" + urllib.parse.quote("Đã duyệt"))
+    raise HTTPException(400)
+
+@app.post("/admin/exams/bulk")
+def bulk_exams(req: Request, action: str = Form()):
+    need_admin(req)
+    if action == "delete_drafts":
+        q("DELETE FROM exams WHERE skill='Reading' AND approved=0")
+        return go("/admin?msg=" + urllib.parse.quote("Đã xóa tất cả bài chờ duyệt (Part 1, 3, 4)"))
+    if action == "approve_all":
+        ok_cnt, skip_cnt = 0, 0
+        for row in q("SELECT * FROM exams WHERE skill='Reading' AND approved=0"):
+            err = validate_for_approve(row["part"], row["topic"], normalize_data(row["part"], json.loads(row["data"])))
+            if err:
+                skip_cnt += 1
+            else:
+                q("UPDATE exams SET approved=1 WHERE id=?", row["id"])
+                ok_cnt += 1
+        return go("/admin?msg=" + urllib.parse.quote(f"Đã duyệt {ok_cnt} bài; bỏ qua {skip_cnt} bài chưa đủ câu/đáp án."))
+    raise HTTPException(400)
 
 @app.post("/admin/exam/{i}/ai")
 def retry_exam_ai(req: Request, i: int):
