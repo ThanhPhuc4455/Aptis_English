@@ -26,6 +26,11 @@ def _to_pg(sql):
         s,
         flags=re.I,
     )
+    # Quote PostgreSQL reserved keyword `user` outside single-quoted string literals
+    parts = re.split(r"('(?:''|[^'])*')", s)
+    for idx in range(0, len(parts), 2):
+        parts[idx] = re.sub(r'(?<!")\buser\b(?!")', '"user"', parts[idx], flags=re.I)
+    s = "".join(parts)
     return s.replace("?", "%s")
 
 def q(sql, *args):

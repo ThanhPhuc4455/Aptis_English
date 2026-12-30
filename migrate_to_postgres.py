@@ -31,7 +31,7 @@ TABLES = [
     ("exams", ["id", "skill", "part", "topic", "data", "images", "warnings", "approved", "created_at"], "id", "id"),
     ("exam_results", ["id", "user", "exam_id", "score", "total", "answers", "at"], "id", "id"),
     ("mock_sessions", ["id", "user", "config", "started_at", "submitted_at", "score", "total", "answers"], "id", "id"),
-    ("study_progress", ["user", "kind", "item_id", "status", "updated_at"], None, "user, kind, item_id"),
+    ("study_progress", ["user", "kind", "item_id", "status", "updated_at"], None, '"user", kind, item_id'),
     ("study_notes", ["id", "user", "kind", "item_id", "text", "translation", "note", "color", "at"], "id", "id"),
 ]
 
