@@ -131,7 +131,7 @@ def grade(req: Request, i: int, order: str = Form()):
 
 def _split_sentences(lines):
     """Gộp các dòng bị ngắt giữa chừng khi có đánh số 0./O./1..5. hoặc bảng số 0..5; giữ nguyên từng dòng nếu không đánh số."""
-    num_re = re.compile(r"^(?:(\d{1,2}|O)\s*[.)]\s*(.*)|([0-5]|O)\s{2,}(.+)|([0-5]|O)\s+([A-Z\"'].+))$")
+    num_re = re.compile(r"^(?:(\d{1,2}|O)\s*[.)]\s*(.*)|([0-5]|O)\s{2,}(.+)|([0-5]|O)\s+([A-Z\"'].+)|([0-5]|O))$")
     has_num = any(num_re.match(l) for l in lines)
     if not has_num:
         return [l for l in lines if l]
@@ -139,9 +139,12 @@ def _split_sentences(lines):
     for l in lines:
         m = num_re.match(l)
         if m:
-            txt = (m.group(2) if m.group(1) is not None else (m.group(4) if m.group(3) is not None else m.group(6))).strip()
-            if txt or m.group(1) is not None:
-                sents.append(txt)
+            if m.group(7) is not None:
+                sents.append("")
+            else:
+                txt = (m.group(2) if m.group(1) is not None else (m.group(4) if m.group(3) is not None else m.group(6))).strip()
+                if txt or m.group(1) is not None:
+                    sents.append(txt)
         elif not sents:
             sents.append(l)
         else:
