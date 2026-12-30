@@ -48,8 +48,6 @@ _prev_page = main.page
 def _page(req, title, body):
     res = _prev_page(req, title, body)
     html = res.body.decode().replace("</style>", EXTRA_CSS + "</style>", 1)
-    if req.session.get("role") == "admin":
-        html = html.replace("</nav>", "<a href='/admin/import'>Nhập đề AI (ảnh)</a></nav>", 1)
     return type(res)(html)
 main.page = _page
 
@@ -341,46 +339,118 @@ def _gemini_json(prompt_text):
     except Exception:
         return None
 
+def _extract_part1_paren_gaps(block_text):
+    """Tìm các từ trong ngoặc (...) và trả về danh sách (prompt_with_blank, answer_word)."""
+    lines = [re.sub(r"\s+", " ", l).strip() for l in block_text.splitlines() if l.strip()]
+    units = []
+    for l in lines:
+        for s in re.split(r"(?<=[.!?])\s+", l):
+            if s.strip():
+                units.append(s.strip())
+    gap_re = re.compile(r"\(([A-Za-z][A-Za-z\s'\-]{0,30})\)")
+    gaps = []
+    for u in units:
+        ms = list(gap_re.finditer(u))
+        for m in ms:
+            ans = m.group(1).strip()
+            # Replace target gap with ___, unwrap any other (word) in the same sentence
+            before = gap_re.sub(r"\1", u[:m.start()])
+            after = gap_re.sub(r"\1", u[m.end():])
+            prompt = f"{before}___{after}".strip()
+            gaps.append((prompt, ans))
+    return gaps
+
 def parse_part1_text(text):
-    """Tách các đề Reading Part 1 (dạng PART 1 / ĐỀ 1: ... ĐỀ 2: ...), dùng AI bổ sung chỗ trống & 3 lựa chọn nếu thiếu."""
-    clean = re.sub(r"\s+", " ", text).strip()
+    """Tách đề Reading Part 1 (ĐỀ 1: ...): giữ nguyên đáp án trong ngoặc (...), chỉ dùng AI tạo 2 đáp án nhiễu."""
+    import random
     de_re = re.compile(r"ĐỀ\s*(\d+)\s*:\s*", re.I)
-    matches = list(de_re.finditer(clean))
+    matches = list(de_re.finditer(text))
     if not matches:
         return []
     blocks = []
     for idx, m in enumerate(matches):
         start = m.end()
-        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(clean)
-        body = clean[start:end].strip()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        body = text[start:end].strip()
         if body:
             blocks.append((f"Part 1 - Đề {m.group(1)}", body))
     if not blocks:
         return []
 
-    joined = "\n\n".join(f"[{t}]\n{b}" for t, b in blocks)
-    ai_prompt = (
-        "Bạn là giáo viên Aptis ESOL General. Dưới đây là các đoạn văn Reading Part 1 (có thể có từ gợi ý trong ngoặc như (attended), (trip), hoặc chưa đánh dấu chỗ trống).\n"
-        "Hãy chuyển MỖI đoạn thành đúng 1 bài Reading Part 1 gồm 5 câu điền từ vào chỗ trống (___), mỗi câu 3 lựa chọn [A, B, C] và chỉ số đáp án đúng (0, 1 hoặc 2).\n"
-        "Nếu đoạn văn có từ trong ngoặc đơn (ví dụ: recently (attended) a...), hãy ưu tiên biến từ đó thành chỗ trống ___ và đáp án đúng là từ trong ngoặc; với các câu còn lại hoặc chỗ thiếu, hãy chọn 1 từ vựng/ngữ pháp phù hợp để làm chỗ trống và tự tạo 2 phương án nhiễu hợp lý.\n"
-        "Trả về JSON: {\"exams\": [{\"topic\": \"string\", \"questions\": [{\"prompt\": \"string with ___\", \"options\": [\"a\",\"b\",\"c\"], \"answer\": 0}]}]}\n\n"
-        + joined
-    )
-    ai_res = _gemini_json(ai_prompt)
-    out = []
-    if isinstance(ai_res, dict) and isinstance(ai_res.get("exams"), list) and ai_res["exams"]:
-        for idx, ex in enumerate(ai_res["exams"]):
-            t = str(ex.get("topic") or (blocks[idx][0] if idx < len(blocks) else f"Part 1 - Đề {idx+1}"))
-            data = normalize_data(1, ex)
-            out.append((t, data, ["AI đã tự động tạo chỗ trống/lựa chọn cho phần còn thiếu — kiểm tra kỹ trước khi duyệt."]))
+    parsed_blocks = [(t, b, _extract_part1_paren_gaps(b)) for t, b in blocks]
+    has_any_paren = any(gaps for _, _, gaps in parsed_blocks)
+
+    if has_any_paren:
+        # Build one compact Gemini request to generate ONLY 2 distractors per exact (word) gap
+        ai_items = []
+        ref_map = []
+        for bi, (t, _, gaps) in enumerate(parsed_blocks):
+            for gi, (prompt, ans) in enumerate(gaps[:5]):
+                item_id = f"{bi}_{gi}"
+                ai_items.append({"id": item_id, "sentence": prompt, "answer": ans})
+                ref_map.append((bi, gi, item_id))
+
+        distractors = {}
+        if ai_items:
+            ai_prompt = (
+                "Bạn là giáo viên ra đề Aptis ESOL General Reading Part 1.\n"
+                "Với mỗi câu tiếng Anh có chỗ trống ___ và đáp án đúng `answer`, hãy tạo ĐÚNG 2 từ gây nhiễu `wrong` "
+                "(cùng từ loại/chủ đề liên quan nhưng SAI ngữ nghĩa hoặc ngữ pháp trong câu đó, mô phỏng đề thi thật).\n"
+                "KHÔNG sửa `answer` và KHÔNG đổi câu. Trả về JSON duy nhất:\n"
+                "{\"items\": [{\"id\": \"0_0\", \"wrong\": [\"word1\", \"word2\"]}]}\n\n"
+                + json.dumps(ai_items, ensure_ascii=False)
+            )
+            ai_res = _gemini_json(ai_prompt)
+            if isinstance(ai_res, dict) and isinstance(ai_res.get("items"), list):
+                for it in ai_res["items"]:
+                    iid = str(it.get("id") or "")
+                    wr = [str(w).strip() for w in (it.get("wrong") or []) if str(w).strip()]
+                    if iid and len(wr) >= 2:
+                        distractors[iid] = wr[:2]
+
+        out = []
+        for bi, (t, b, gaps) in enumerate(parsed_blocks):
+            warns = []
+            if not gaps:
+                sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", b)) if s.strip()][:5]
+                qs = [{"prompt": s, "options": ["", "", ""], "answer": -1} for s in sents]
+                while len(qs) < 5:
+                    qs.append({"prompt": "", "options": ["", "", ""], "answer": -1})
+                out.append((t, {"questions": qs}, ["Không tìm thấy từ trong ngoặc (...) — hãy nhập chỗ trống và lựa chọn."]))
+                continue
+            if len(gaps) > 5:
+                warns.append(f"Đề có {len(gaps)} từ trong ngoặc, đã lấy 5 câu đầu theo chuẩn Part 1 (kiểm tra lại nếu câu đầu là ví dụ).")
+            elif len(gaps) < 5:
+                warns.append(f"Đề chỉ có {len(gaps)}/5 từ trong ngoặc — hãy bổ sung câu còn thiếu.")
+            qs = []
+            missing_ai = 0
+            for gi, (prompt, ans) in enumerate(gaps[:5]):
+                iid = f"{bi}_{gi}"
+                wr = distractors.get(iid)
+                if wr and all(w.lower() != ans.lower() for w in wr):
+                    opts = [ans, wr[0], wr[1]]
+                    random.shuffle(opts)
+                    qs.append({"prompt": prompt, "options": opts, "answer": opts.index(ans)})
+                else:
+                    missing_ai += 1
+                    qs.append({"prompt": prompt, "options": [ans, "", ""], "answer": 0})
+            while len(qs) < 5:
+                qs.append({"prompt": "", "options": ["", "", ""], "answer": -1})
+            if missing_ai:
+                warns.append(f"Có {missing_ai} câu chưa tạo được 2 đáp án sai bằng AI — hãy tự bổ sung trước khi duyệt.")
+            else:
+                warns.append("Đã giữ đúng đáp án trong (...) và dùng AI thêm 2 đáp án sai — kiểm tra lại trước khi duyệt.")
+            out.append((t, {"questions": qs}, warns))
         return out
 
-    for t, b in blocks:
-        sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", b) if s.strip()][:5]
+    # Fallback when no (...) markers are found
+    out = []
+    for t, b, _ in parsed_blocks:
+        sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", b)) if s.strip()][:5]
         qs = [{"prompt": s, "options": ["", "", ""], "answer": -1} for s in sents]
         while len(qs) < 5:
             qs.append({"prompt": "", "options": ["", "", ""], "answer": -1})
-        out.append((t, {"questions": qs}, ["Chưa có AI hoặc gọi AI lỗi — hãy tự điền chỗ trống ___ và 3 lựa chọn."]))
+        out.append((t, {"questions": qs}, ["Không có từ trong ngoặc (...) — hãy tự điền chỗ trống ___ và 3 lựa chọn."]))
     return out
 
 def parse_part4_titles_text(text):
@@ -522,38 +592,93 @@ def validate_for_approve(part, topic, data):
     return ""
 
 def render_home_sections(user, is_admin=False, part2_html=""):
-    html = (
-        "<div class='skill-grid'>"
-        "<div class='skill-card active'><div class='skill-ico sk-reading'>📖</div><div><strong>Reading</strong><br><small style='color:var(--muted)'>35 phút • 4 Parts</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-listening'>🎧</div><div><strong>Listening</strong><br><small style='color:var(--muted)'>40 phút • Sắp mở</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-writing'>✏️</div><div><strong>Writing</strong><br><small style='color:var(--muted)'>50 phút • Sắp mở</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-speaking'>🎙️</div><div><strong>Speaking</strong><br><small style='color:var(--muted)'>12 phút • Sắp mở</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-gv'>文A</div><div><strong>Grammar &amp; Vocab</strong><br><small style='color:var(--muted)'>25 phút • Sắp mở</small></div></div>"
-        "</div>"
-    )
+    p2_rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", user)
+    tiles = ""
+    counts = {1: 0, 2: len(p2_rows), 3: 0, 4: 0}
     for part in (1, 2, 3, 4):
         if part == 2:
-            html += part2_html
+            for r in p2_rows:
+                badge = f"Điểm: {r['best']}" if (r["best"] and not is_admin) else "Part 2"
+                actions = (
+                    f"<a class='tile-act' href='/do/{r['id']}'>Xem cấu trúc →</a>"
+                    if is_admin else
+                    f"<a class='tile-act alt' href='/study/lesson/{r['id']}'>Học</a>"
+                    f"<a class='tile-act' href='/do/{r['id']}'>Làm bài</a>"
+                )
+                tiles += (
+                    f"<div class='lesson-tile' data-part='2' data-title='{escape(r['topic'].lower())}'>"
+                    f"<div><span class='p-tag'>Part 2</span> <span class='title'>{escape(r['topic'])}</span></div>"
+                    f"<div class='meta'><span>{badge}</span><div class='tile-acts'>{actions}</div></div></div>"
+                )
             continue
         rows = q(
             "SELECT e.id, e.topic, (SELECT MAX(score)||'/'||total FROM exam_results WHERE user=? AND exam_id=e.id) best "
             "FROM exams e WHERE skill='Reading' AND part=? AND approved=1 ORDER BY e.id",
             user, part,
         )
-        items = "".join(
-            f"<a class='lesson-tile' href='/exam/{r['id']}'>"
-            f"<span class='title'>{escape(r['topic'])}</span>"
-            f"<span class='meta'><span>Part {part}</span>"
-            f"<span>{('Điểm: ' + r['best']) if (r['best'] and not is_admin) else 'Mở →'}</span></span></a>"
-            for r in rows
-        )
-        html += (
-            f"<details class='part-box' open><summary>"
-            f"<span><span class='skill-pill sk-reading'>Reading</span> {escape(READING_PART_NAMES[part])}</span>"
-            f"<span class='badge'>{len(rows)} bài</span></summary>"
-            f"<div class='lesson-grid'>{items or '<p>Chưa có bài nào được duyệt.</p>'}</div></details>"
-        )
-    return html
+        counts[part] = len(rows)
+        for r in rows:
+            badge = f"Điểm: {r['best']}" if (r["best"] and not is_admin) else f"Part {part}"
+            actions = (
+                f"<a class='tile-act' href='/exam/{r['id']}'>Xem cấu trúc →</a>"
+                if is_admin else
+                f"<a class='tile-act alt' href='/study/exam/{r['id']}'>Học</a>"
+                f"<a class='tile-act' href='/exam/{r['id']}'>Làm bài</a>"
+            )
+            tiles += (
+                f"<div class='lesson-tile' data-part='{part}' data-title='{escape(r['topic'].lower())}'>"
+                f"<div><span class='p-tag'>Part {part}</span> <span class='title'>{escape(r['topic'])}</span></div>"
+                f"<div class='meta'><span>{badge}</span><div class='tile-acts'>{actions}</div></div></div>"
+            )
+
+    total = sum(counts.values())
+    skills = (
+        "<div class='skill-grid'>"
+        "<div class='skill-card active'><div class='skill-ico sk-reading'>📖</div><div><strong>Reading</strong><br><small style='color:var(--muted)'>35p • 4 Parts</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-listening'>🎧</div><div><strong>Listening</strong><br><small style='color:var(--muted)'>40p • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-writing'>✏️</div><div><strong>Writing</strong><br><small style='color:var(--muted)'>50p • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-speaking'>🎙️</div><div><strong>Speaking</strong><br><small style='color:var(--muted)'>12p • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-gv'>文A</div><div><strong>Grammar &amp; Vocab</strong><br><small style='color:var(--muted)'>25p • Sắp mở</small></div></div>"
+        "</div>"
+    )
+    bar = (
+        "<div class='filter-bar'>"
+        f"<button type='button' class='chip active' data-hpart='all'>Tất cả ({total})</button>"
+        f"<button type='button' class='chip' data-hpart='1'>Part 1 ({counts[1]})</button>"
+        f"<button type='button' class='chip' data-hpart='2'>Part 2 ({counts[2]})</button>"
+        f"<button type='button' class='chip' data-hpart='3'>Part 3 ({counts[3]})</button>"
+        f"<button type='button' class='chip' data-hpart='4'>Part 4 ({counts[4]})</button>"
+        "<input id='homeSearch' class='search-inp' placeholder='Tìm chủ đề...'>"
+        "</div>"
+    )
+    empty = "<p id='homeEmpty' style='display:none;color:var(--muted)'>Không có bài phù hợp.</p>"
+    js = """<script>
+    (function(){
+      let part = 'all';
+      const qInp = document.getElementById('homeSearch');
+      const cards = [...document.querySelectorAll('#homeGrid .lesson-tile')];
+      const empty = document.getElementById('homeEmpty');
+      function apply(){
+        const kw = (qInp.value || '').trim().toLowerCase();
+        let shown = 0;
+        cards.forEach(c => {
+          const ok = (part === 'all' || c.dataset.part === part) && (!kw || c.dataset.title.includes(kw));
+          c.style.display = ok ? 'flex' : 'none';
+          if(ok) shown++;
+        });
+        if(empty) empty.style.display = shown ? 'none' : 'block';
+      }
+      document.querySelectorAll('[data-hpart]').forEach(b => {
+        b.onclick = () => {
+          part = b.dataset.hpart;
+          document.querySelectorAll('[data-hpart]').forEach(x => x.classList.toggle('active', x === b));
+          apply();
+        };
+      });
+      if(qInp) qInp.oninput = apply;
+    })();
+    </script>"""
+    return f"{skills}<div class='part-box'><h2 style='margin-top:0'>Ngân hàng bài luyện Reading</h2>{bar}<div class='lesson-grid' id='homeGrid'>{tiles or '<p>Chưa có bài nào được duyệt.</p>'}</div>{empty}</div>{js}"
 
 def render_admin_sections():
     rows = q("SELECT id, part, topic, approved, images FROM exams WHERE skill='Reading' ORDER BY approved, part, id DESC")
