@@ -165,7 +165,14 @@ def admin(req: Request, msg: str = ""):
 @app.post("/admin/upload")
 def upload(req: Request, file: UploadFile = File()):
     need_admin(req)
-    found = parse(read_file(file.filename, file.file.read()))
+    text = read_file(file.filename, file.file.read())
+    if "reading_ai" in globals():
+        found_p3 = reading_ai.parse_part3_text(text)
+        if found_p3:
+            for topic, pdata, warns in found_p3:
+                q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(3, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
+            return go(f"/admin?msg=Đã tách {len(found_p3)} bài Reading Part 3. Mở từng bài để kiểm tra và duyệt.")
+    found = parse(text)
     for topic, s in found:
         q("INSERT INTO lessons(topic,sentences) VALUES(?,?)", topic, json.dumps(s, ensure_ascii=False))
     return go(f"/admin?msg=Đã tách {len(found)} bài. Mở từng bài để kiểm tra và duyệt.")

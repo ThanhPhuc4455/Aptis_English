@@ -128,25 +128,23 @@ def analyze_images_with_gemini(image_paths):
         return None, [f"Không đọc được bằng AI ({e}) — hãy nhập tay dựa vào ảnh gốc."]
 
 def _match_person_idx(name_str, people):
-    clean = re.sub(r"\(\d+\)", "", name_str or "").strip().lower()
-    clean = re.sub(r"[:.\-→●•]+$", "", clean).strip()
+    clean = re.sub(r"[\s(]*\d+\)?\s*$", "", name_str or "").strip().lower()
+    clean = re.sub(r"[:.\-→=>●•]+$", "", clean).strip()
     for idx, p in enumerate(people):
         pname = p["name"].strip().lower()
         if clean == pname or clean.startswith(pname) or pname.startswith(clean):
             return idx
     return -1
 
-def _parse_part3_qa(qa_text, people):
+def _parse_part3_qa(qa_lines, people):
     names_alt = "|".join(re.escape(p["name"]) for p in people)
-    person_only_re = re.compile(rf"^[●•\-\*\s]*({names_alt})\s*(?:\(\d+\))?\s*$", re.I)
-    arrow_re = re.compile(rf"^(.*?)\s*→\s*({names_alt})\s*(?:\(\d+\))?\s*$", re.I)
-    table_end_re = re.compile(rf"^(.*?)\s+({names_alt})\s*(?:\(\d+\))?\s*$", re.I)
+    person_only_re = re.compile(rf"^[●•\-\*\s]*({names_alt})\s*(?:\(?\d+\)?)?\s*$", re.I)
+    arrow_re = re.compile(rf"^(.*?)\s*(?:→|=>|->)\s*({names_alt})\s*(?:\(?\d+\)?)?\s*$", re.I)
+    table_end_re = re.compile(rf"^(.*?[?.)])\s+({names_alt})\s*(?:\(?\d+\)?)?\s*$", re.I)
 
-    raw_lines = [l.strip() for l in qa_text.splitlines() if l.strip()]
-    # Join lines starting with arrow onto previous line
     lines = []
-    for l in raw_lines:
-        if l.startswith("→") and lines:
+    for l in qa_lines:
+        if re.match(rf"^(?:→|=>|->)\s*(?:{names_alt})\s*(?:\(?\d+\)?)?\s*$", l, re.I) and lines and not person_only_re.match(lines[-1]):
             lines[-1] += " " + l
         else:
             lines.append(l)
@@ -159,9 +157,9 @@ def _parse_part3_qa(qa_text, people):
         if re.match(r"^(?:No\.?\s+)?Question\s+Answer$", l, re.I):
             continue
 
-        # Style 2: Question -> Person
+        # Style 2: Question -> / => / -> Person
         m_arr = arrow_re.match(l)
-        if m_arr:
+        if m_arr and m_arr.group(1).strip():
             q_txt = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", m_arr.group(1)).strip()
             ans = _match_person_idx(m_arr.group(2), people)
             if q_txt and ans >= 0:
@@ -182,38 +180,38 @@ def _parse_part3_qa(qa_text, people):
                 current_person = ans
             continue
 
-        # Style 1: Table row ending with Person name
+        # Style 1 / Style 2-no-arrow: "Who ...? PERSON A2" or "1. Who ...? Ben"
         m_tbl = table_end_re.match(l)
-        if m_tbl and ("?" in m_tbl.group(1) or buf):
-            head = re.sub(r"^\d+\s+", "", m_tbl.group(1)).strip()
+        if m_tbl:
+            head = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", m_tbl.group(1)).strip()
             q_txt = " ".join(buf + ([head] if head else [])).strip()
-            q_txt = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", q_txt).strip()
             ans = _match_person_idx(m_tbl.group(2), people)
             if q_txt and ans >= 0:
                 questions.append({"prompt": q_txt, "answer": ans})
                 buf.clear()
                 continue
 
-        # Style 3: Question bullet under current_person
+        # Style 3: "-> who ..." or bullet under current_person
         if current_person >= 0:
-            is_new_q = bool(re.match(r"^(?:[●•\-\*]|\d+[.)])\s+", l))
-            clean_l = re.sub(r"^(?:[●•\-\*]|\d+[.)])\s*", "", l).strip()
-            if is_new_q or not questions:
-                questions.append({"prompt": clean_l, "answer": current_person})
-            else:
-                questions[-1]["prompt"] += " " + clean_l
+            is_new_q = bool(re.match(r"^(?:[●•\-\*]|->|=>|→|\d+[.)])\s*", l))
+            clean_l = re.sub(r"^(?:[●•\-\*]|->|=>|→|\d+[.)])\s*", "", l).strip()
+            if clean_l:
+                if is_new_q or not questions:
+                    questions.append({"prompt": clean_l, "answer": current_person})
+                else:
+                    questions[-1]["prompt"] += " " + clean_l
             continue
 
-        # Buffer for wrapped table question
-        clean_l = re.sub(r"^\d+\s+", "", l).strip()
+        clean_l = re.sub(r"^\d+[.)]?\s+", "", l).strip()
         if clean_l:
             buf.append(clean_l)
 
     return questions
 
 def parse_part3_text(text):
-    """Tách nhiều đề Reading Part 3 (ĐỀ N: Topic, 4 người, Questions & Answers)."""
-    header_re = re.compile(r"(?im)^\s*ĐỀ\s+\d+\s*[:.\-]\s*(.+?)\s*$")
+    """Tách nhiều đề Reading Part 3 (ĐỀ N, 4 người, câu hỏi & đáp án)."""
+    text = re.sub(r"(?im)^Tổng hợp .*?Page\s+\d+\s+of\s+\d+\s*$", "", text)
+    header_re = re.compile(r"(?im)^\s*ĐỀ\s+\d+\s*(?:[:.\-]\s*(.+?))?\s*$")
     matches = list(header_re.finditer(text))
     if not matches:
         return []
@@ -221,38 +219,68 @@ def parse_part3_text(text):
     person_re = re.compile(r"^(?:(Person\s+[A-D])\b\s*[:.\-]?\s*(.*)|([A-Z][a-zA-Z]{1,15})\s*:\s*(.*)|(Anna|Ben|Chloe|David)\b\s*[:.\-]?\s*(.*))$", re.I)
 
     for idx, m in enumerate(matches):
-        topic = m.group(1).strip()
+        topic = (m.group(1) or "").strip()
         start = m.end()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
         block = text[start:end]
 
-        qa_split = re.split(r"(?im)^\s*Questions\s*&\s*Answers\s*:?\s*$", block, maxsplit=1)
-        passage_text = qa_split[0]
-        qa_text = qa_split[1] if len(qa_split) > 1 else ""
+        raw_lines = [l.strip() for l in block.splitlines() if l.strip() and not l.strip().startswith("---")]
+        # Extract topic if not on "ĐỀ N" line
+        body_start = 0
+        for li, l in enumerate(raw_lines[:4]):
+            tm = re.match(r"(?i)^topic\s*:\s*(.+)$", l)
+            if tm:
+                topic = tm.group(1).strip().rstrip(".")
+                body_start = li + 1
+                break
+            am = re.search(r"(?i)\babout\s+(.+?)\.\s*Read\b", l)
+            if am and not topic:
+                topic = am.group(1).strip()
+        if not topic and raw_lines:
+            topic = raw_lines[0].strip().rstrip(".")
+            body_start = 1
 
         people = []
-        for line in passage_text.splitlines():
-            s = line.strip()
-            if not s or s.startswith("---"):
+        qa_lines = []
+        in_qa = False
+        for l in raw_lines[body_start:]:
+            if re.match(r"(?i)^\*?\s*(?:Đoạn văn của 4 người|Four people express|answer the questions)\b", l):
                 continue
-            pm = person_re.match(s)
-            if pm and len(people) < 4:
+            if re.match(r"(?i)^Questions\s*&\s*Answers\s*:?$", l):
+                in_qa = True
+                continue
+            if not in_qa and len(people) == 4:
+                names_alt = "|".join(re.escape(p["name"]) for p in people)
+                if (
+                    re.match(r"(?i)^(?:No\.?\s+)?Question\s+Answer$", l)
+                    or re.match(rf"(?i)^[●•\-\*\s]*(?:{names_alt})\s*$", l)
+                    or re.match(r"^(?:[●•\-\*]|\d+[.)])\s*Who\b", l, re.I)
+                    or re.search(r"(?:→|=>|->)", l)
+                    or re.match(rf"^Who\b.*\b(?:{names_alt})\s*\d*\s*$", l, re.I)
+                ):
+                    in_qa = True
+            if in_qa:
+                qa_lines.append(l)
+                continue
+
+            pm = person_re.match(l)
+            if pm and len(people) < 4 and not re.match(r"(?i)^topic\s*:", l):
                 name = (pm.group(1) or pm.group(3) or pm.group(5)).strip()
                 rest = (pm.group(2) or pm.group(4) or pm.group(6) or "").strip()
                 people.append({"name": name, "text": rest})
             elif people:
-                people[-1]["text"] = (people[-1]["text"] + " " + s).strip()
+                people[-1]["text"] = (people[-1]["text"] + " " + l).strip()
 
         if len(people) != 4:
             continue
         for p in people:
             p["text"] = re.sub(r"\s*\(\d+\)", "", p["text"]).strip()
 
-        questions = _parse_part3_qa(qa_text, people)
+        questions = _parse_part3_qa(qa_lines, people)
         warns = []
         if len(questions) != 7:
             warns.append(f"Tách được {len(questions)}/7 câu hỏi, cần kiểm tra lại trước khi duyệt.")
-        out.append((topic, {"people": people, "questions": questions}, warns))
+        out.append((topic or f"Đề {idx+1}", {"people": people, "questions": questions}, warns))
     return out
 
 def default_data(part):
