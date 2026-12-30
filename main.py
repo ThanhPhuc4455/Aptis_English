@@ -169,6 +169,13 @@ def home(req: Request):
         for r in rows
     )
     note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
+    mock_cta = "" if is_admin else (
+        "<div class='part-box' style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-left:5px solid #2d0e5f'>"
+        "<div><strong>Thi thử Reading chuẩn Aptis (5 Questions • 35 phút)</strong>"
+        "<div style='color:var(--muted);font-size:.9rem'>Tự ghép Q1 (Part 1) + Q2 &amp; Q3 (2 bài Part 2 khác nhau) + Q4 (Part 3) + Q5 (Part 4) từ ngân hàng đề đã duyệt.</div></div>"
+        "<a href='/reading/mock'><button type='button' style='background:#2d0e5f'>Vào thi thử →</button></a>"
+        "</div>"
+    )
     part2_html = (
         f"<details class='part-box' open><summary>"
         f"<span><span class='skill-pill sk-reading'>Reading</span> Part 2: Sắp xếp câu</span>"
@@ -176,8 +183,8 @@ def home(req: Request):
         f"<div class='lesson-grid'>{items or '<p>Chưa có bài nào được duyệt.</p>'}</div></details>"
     )
     if "reading_ai" in globals():
-        return page(req, "Bài Reading", note + reading_ai.render_home_sections(u, is_admin=is_admin, part2_html=part2_html))
-    return page(req, "Bài Reading", note + part2_html)
+        return page(req, "Bài Reading", note + mock_cta + reading_ai.render_home_sections(u, is_admin=is_admin, part2_html=part2_html))
+    return page(req, "Bài Reading", note + mock_cta + part2_html)
 
 def get_lesson(req, i):
     r = q("SELECT * FROM lessons WHERE id=?", i)
@@ -417,6 +424,11 @@ def _import_plain_text(text):
             for topic, pdata, warns in found_p3:
                 q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(3, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
             return go(f"/admin?msg=Đã tách {len(found_p3)} bài Reading Part 3. Mở từng bài để kiểm tra và duyệt.")
+        found_p4t = reading_ai.parse_part4_titles_text(text)
+        if found_p4t:
+            for topic, pdata, warns in found_p4t:
+                q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',4,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(4, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
+            return go(f"/admin?msg=Đã tách {len(found_p4t)} bài Reading Part 4 (học thuộc 7 tiêu đề). Mở từng bài để kiểm tra và duyệt.")
     found = parse(text)
     if found:
         for topic, s in found:
@@ -458,3 +470,4 @@ def save(req: Request, i: int, topic: str = Form(), text: str = Form(), action: 
 
 import library
 import reading_ai
+import reading_mock
