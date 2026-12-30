@@ -470,12 +470,12 @@ def validate_for_approve(part, topic, data):
 
 def render_home_sections(user, is_admin=False, part2_html=""):
     html = (
-        "<div class='card' style='display:flex;gap:.5rem;flex-wrap:wrap;align-items:center'>"
-        "<span class='skill-pill sk-reading'>Reading (35p)</span>"
-        "<span class='skill-pill sk-listening'>Listening (40p • sắp mở)</span>"
-        "<span class='skill-pill sk-writing'>Writing (50p • sắp mở)</span>"
-        "<span class='skill-pill sk-speaking'>Speaking (12p • sắp mở)</span>"
-        "<span class='skill-pill sk-gv'>Grammar &amp; Vocabulary (25p • sắp mở)</span>"
+        "<div class='skill-grid'>"
+        "<div class='skill-card active'><div class='skill-ico sk-reading'>📖</div><div><strong>Reading</strong><br><small style='color:var(--muted)'>35 phút • 4 Parts</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-listening'>🎧</div><div><strong>Listening</strong><br><small style='color:var(--muted)'>40 phút • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-writing'>✏️</div><div><strong>Writing</strong><br><small style='color:var(--muted)'>50 phút • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-speaking'>🎙️</div><div><strong>Speaking</strong><br><small style='color:var(--muted)'>12 phút • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-gv'>文A</div><div><strong>Grammar &amp; Vocab</strong><br><small style='color:var(--muted)'>25 phút • Sắp mở</small></div></div>"
         "</div>"
     )
     for part in (1, 2, 3, 4):
@@ -488,11 +488,18 @@ def render_home_sections(user, is_admin=False, part2_html=""):
             user, part,
         )
         items = "".join(
-            f"<li><a href='/exam/{r['id']}'>{escape(r['topic'])}</a> "
-            f"{('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>"
+            f"<a class='lesson-tile' href='/exam/{r['id']}'>"
+            f"<span class='title'>{escape(r['topic'])}</span>"
+            f"<span class='meta'><span>Part {part}</span>"
+            f"<span>{('Điểm: ' + r['best']) if (r['best'] and not is_admin) else 'Mở →'}</span></span></a>"
             for r in rows
         )
-        html += f"<h2><span class='skill-pill sk-reading'>Reading</span> {escape(READING_PART_NAMES[part])}</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+        html += (
+            f"<details class='part-box' open><summary>"
+            f"<span><span class='skill-pill sk-reading'>Reading</span> {escape(READING_PART_NAMES[part])}</span>"
+            f"<span class='badge'>{len(rows)} bài</span></summary>"
+            f"<div class='lesson-grid'>{items or '<p>Chưa có bài nào được duyệt.</p>'}</div></details>"
+        )
     return html
 
 def render_admin_sections():
