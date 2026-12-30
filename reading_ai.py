@@ -91,12 +91,7 @@ Trả về DUY NHẤT JSON hợp lệ theo schema:
 Nếu chưa rõ đáp án trong ảnh, đặt answer là -1 (hoặc mảng rỗng) và ghi vào warnings."""
 
 def insert_id(sql, *args):
-    con = sqlite3.connect(main.DB)
-    with con:
-        cur = con.execute(sql, args)
-        rid = cur.lastrowid
-    con.close()
-    return rid
+    return main.insert_id(sql, *args)
 
 def analyze_images_with_gemini(image_paths):
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -461,7 +456,7 @@ def parse_part1_text(text):
 def parse_part4_titles_text(text):
     """Tách đề Reading Part 4 dạng học thuộc 7 tiêu đề (Topic: ... 1. ... 7., không có bài đọc)."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u200b", "").replace("\xa0", " ")
-    blocks = re.split(r"(?im)^\s*topic\s*:\s*", text)
+    blocks = re.split(r"(?im)^\s*topic\s*(?:\([^)]*\))?\s*:\s*", text)
     if len(blocks) < 2:
         return []
     out = []
@@ -597,7 +592,7 @@ def validate_for_approve(part, topic, data):
     return ""
 
 def render_home_sections(user, is_admin=False, part2_html=""):
-    p2_rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", user)
+    p2_rows = q("SELECT l.id,l.topic,(SELECT CAST(score AS TEXT)||'/'||CAST(total AS TEXT) FROM results WHERE user=? AND lesson=l.id ORDER BY score DESC LIMIT 1) best FROM lessons l WHERE approved=1 ORDER BY id", user)
     tiles = ""
     counts = {1: 0, 2: len(p2_rows), 3: 0, 4: 0}
     for part in (1, 2, 3, 4):
@@ -617,7 +612,7 @@ def render_home_sections(user, is_admin=False, part2_html=""):
                 )
             continue
         rows = q(
-            "SELECT e.id, e.topic, (SELECT MAX(score)||'/'||total FROM exam_results WHERE user=? AND exam_id=e.id) best "
+            "SELECT e.id, e.topic, (SELECT CAST(score AS TEXT)||'/'||CAST(total AS TEXT) FROM exam_results WHERE user=? AND exam_id=e.id ORDER BY score DESC LIMIT 1) best "
             "FROM exams e WHERE skill='Reading' AND part=? AND approved=1 ORDER BY e.id",
             user, part,
         )

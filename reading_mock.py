@@ -65,12 +65,7 @@ main.page = _mock_page
 
 
 def _insert_mock(sql, *args):
-    con = sqlite3.connect(main.DB)
-    with con:
-        cur = con.execute(sql, args)
-        rid = cur.lastrowid
-    con.close()
-    return rid
+    return main.insert_id(sql, *args)
 
 
 def _bank_counts():
@@ -150,8 +145,9 @@ def mock_landing(req: Request, msg: str = ""):
     else:
         action = "<p class='warn'>Chưa có bài Reading nào được duyệt trong ngân hàng đề.</p>"
 
+    from datetime import datetime
     history_rows = q(
-        "SELECT id, score, total, datetime(submitted_at,'unixepoch','localtime') at "
+        "SELECT id, score, total, submitted_at "
         "FROM mock_sessions WHERE user=? AND submitted_at IS NOT NULL ORDER BY id DESC LIMIT 10",
         u,
     )
@@ -160,7 +156,7 @@ def mock_landing(req: Request, msg: str = ""):
         items = "".join(
             f"<a class='lesson-tile' href='/reading/mock/{r['id']}/result'>"
             f"<span class='title'>Reading Mock #{r['id']}</span>"
-            f"<span class='meta'><span>{escape(r['at'] or '')}</span><strong>{r['score']}/{r['total']}</strong></span></a>"
+            f"<span class='meta'><span>{escape(datetime.fromtimestamp(int(r['submitted_at'])).strftime('%Y-%m-%d %H:%M')) if r['submitted_at'] else ''}</span><strong>{r['score']}/{r['total']}</strong></span></a>"
             for r in history_rows
         )
         hist_html = f"<div class='part-box'><h2 style='margin-top:0'>Lịch sử thi thử Reading</h2><div class='lesson-grid'>{items}</div></div>"

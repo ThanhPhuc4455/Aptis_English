@@ -10,14 +10,53 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY") or secrets.token_hex(32))
 DB = os.getenv("DB_PATH", "aptis.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+USE_PG = DATABASE_URL.startswith("postgresql://")
+
+def _to_pg(sql):
+    s = sql
+    s = s.replace("DEFAULT (datetime('now','localtime'))", "DEFAULT to_char(CURRENT_TIMESTAMP,'YYYY-MM-DD HH24:MI:SS')")
+    s = s.replace("datetime('now','localtime')", "to_char(CURRENT_TIMESTAMP,'YYYY-MM-DD HH24:MI:SS')")
+    s = re.sub(r"\bid\s+INTEGER\s+PRIMARY\s+KEY\b", "id SERIAL PRIMARY KEY", s, flags=re.I)
+    s = re.sub(
+        r"INSERT\s+OR\s+REPLACE\s+INTO\s+users\s+VALUES\(\s*'admin'\s*,\s*\?\s*,\s*'admin'\s*\)",
+        "INSERT INTO users(name,pw,role) VALUES('admin',%s,'admin') ON CONFLICT(name) DO UPDATE SET pw=EXCLUDED.pw, role=EXCLUDED.role",
+        s,
+        flags=re.I,
+    )
+    return s.replace("?", "%s")
 
 def q(sql, *args):
+    if USE_PG:
+        import psycopg
+        from psycopg.rows import dict_row
+        with psycopg.connect(DATABASE_URL, row_factory=dict_row) as con:
+            with con.cursor() as cur:
+                cur.execute(_to_pg(sql), args)
+                return cur.fetchall() if cur.description else []
     con = sqlite3.connect(DB)
     con.row_factory = sqlite3.Row
     with con:
         rows = con.execute(sql, args).fetchall()
     con.close()
     return rows
+
+def insert_id(sql, *args):
+    if USE_PG:
+        import psycopg
+        pg_sql = _to_pg(sql).rstrip().rstrip(";") + " RETURNING id"
+        with psycopg.connect(DATABASE_URL) as con:
+            with con.cursor() as cur:
+                cur.execute(pg_sql, args)
+                return cur.fetchone()[0]
+    con = sqlite3.connect(DB)
+    with con:
+        cur = con.execute(sql, args)
+        rid = cur.lastrowid
+    con.close()
+    return rid
 
 def hash_pw(pw, salt=None):
     salt = salt or secrets.token_hex(16)
@@ -359,7 +398,7 @@ def parse(text):
     text = re.sub(r"(?im)^.*APTIS GENERAL\s*\|\s*READING PRACTICE.*$", "", text)
     text = re.sub(r"(?im)^.*READING PART 2\s*&\s*3\s*[•·\-]\s*\d+.*$", "", text)
     out = []
-    topic_blocks = re.split(r"(?im)^\s*topic\s*:", text)
+    topic_blocks = re.split(r"(?im)^\s*topic\s*(?:\([^)]*\))?\s*:", text)
     if len(topic_blocks) > 1:
         for block in topic_blocks[1:]:
             lines = _clean_part2_lines(block.splitlines())
