@@ -249,7 +249,9 @@ def parse_part3_text(text):
         people = []
         qa_lines = []
         in_qa = False
-        for l in raw_lines[body_start:]:
+        pre_qa = []
+        # Detect if Q&A appears BEFORE the 4 passages (e.g. "Questions & Answers:" or Q&A lines before 4 long texts)
+        for idx_l, l in enumerate(raw_lines[body_start:]):
             if re.match(r"(?i)^\*?\s*(?:Đoạn văn của 4 người|Four people express|answer the questions)\b", l):
                 continue
             if re.match(r"(?i)^Questions\s*&\s*Answers\s*:?$", l):
@@ -266,6 +268,27 @@ def parse_part3_text(text):
                 ):
                     in_qa = True
             if in_qa:
+                # If Q&A was at the top and we now hit a long passage starting with a person name, switch back to passages
+                pm_top = person_re.match(l)
+                if pm_top and len(people) < 4:
+                    rest_txt = (pm_top.group(2) or pm_top.group(4) or pm_top.group(6) or "").strip()
+                    nxt = raw_lines[body_start + idx_l + 1] if (body_start + idx_l + 1) < len(raw_lines) else ""
+                    is_passage = len(rest_txt) > 40 or (nxt and not re.match(r"^(?:->|=>|→|[●•>\-\*]|\d+[.)]|Who\b)", nxt, re.I) and len(nxt) > 40)
+                    if is_passage:
+                        in_qa = False
+                        pre_qa.extend(qa_lines)
+                        qa_lines = []
+                if in_qa:
+                    qa_lines.append(l)
+                    continue
+
+            # If before any person, check if this line looks like a top Q&A line
+            if len(people) == 0 and (
+                re.match(r"(?i)^(?:No\.?\s+)?Question(?:\s+Answer)?$", l)
+                or re.search(r"(?:→|=>|->)", l)
+                or re.match(r"^(?:[●•\-\*]|\d+[.)])?\s*Who\b", l, re.I)
+            ):
+                in_qa = True
                 qa_lines.append(l)
                 continue
 
@@ -273,9 +296,20 @@ def parse_part3_text(text):
             if pm and len(people) < 4 and not re.match(r"(?i)^topic\s*:", l):
                 name = (pm.group(1) or pm.group(3) or pm.group(5)).strip()
                 rest = (pm.group(2) or pm.group(4) or pm.group(6) or "").strip()
+                nxt = raw_lines[body_start + idx_l + 1] if (body_start + idx_l + 1) < len(raw_lines) else ""
+                # If Q&A group header at top (followed by Who/->), send to pre_qa instead of people
+                if len(people) == 0 and not rest and nxt and re.match(r"^(?:->|=>|→|[●•>\-\*]|\d+[.)]|Who\b)", nxt, re.I):
+                    in_qa = True
+                    qa_lines.append(l)
+                    continue
                 people.append({"name": name, "text": rest})
             elif people:
                 people[-1]["text"] = (people[-1]["text"] + " " + l).strip()
+
+        if pre_qa and not qa_lines:
+            qa_lines = pre_qa
+        elif pre_qa:
+            qa_lines = pre_qa + qa_lines
 
         if len(people) != 4:
             continue
