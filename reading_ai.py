@@ -284,6 +284,66 @@ def parse_part3_text(text):
         out.append((topic or f"Đề {idx+1}", {"people": people, "questions": questions}, warns))
     return out
 
+def _gemini_json(prompt_text):
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt_text}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+    }).encode("utf-8")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+        return json.loads(raw["candidates"][0]["content"]["parts"][0]["text"])
+    except Exception:
+        return None
+
+def parse_part1_text(text):
+    """Tách các đề Reading Part 1 (dạng PART 1 / ĐỀ 1: ... ĐỀ 2: ...), dùng AI bổ sung chỗ trống & 3 lựa chọn nếu thiếu."""
+    clean = re.sub(r"\s+", " ", text).strip()
+    de_re = re.compile(r"ĐỀ\s*(\d+)\s*:\s*", re.I)
+    matches = list(de_re.finditer(clean))
+    if not matches:
+        return []
+    blocks = []
+    for idx, m in enumerate(matches):
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(clean)
+        body = clean[start:end].strip()
+        if body:
+            blocks.append((f"Part 1 - Đề {m.group(1)}", body))
+    if not blocks:
+        return []
+
+    joined = "\n\n".join(f"[{t}]\n{b}" for t, b in blocks)
+    ai_prompt = (
+        "Bạn là giáo viên Aptis ESOL General. Dưới đây là các đoạn văn Reading Part 1 (có thể có từ gợi ý trong ngoặc như (attended), (trip), hoặc chưa đánh dấu chỗ trống).\n"
+        "Hãy chuyển MỖI đoạn thành đúng 1 bài Reading Part 1 gồm 5 câu điền từ vào chỗ trống (___), mỗi câu 3 lựa chọn [A, B, C] và chỉ số đáp án đúng (0, 1 hoặc 2).\n"
+        "Nếu đoạn văn có từ trong ngoặc đơn (ví dụ: recently (attended) a...), hãy ưu tiên biến từ đó thành chỗ trống ___ và đáp án đúng là từ trong ngoặc; với các câu còn lại hoặc chỗ thiếu, hãy chọn 1 từ vựng/ngữ pháp phù hợp để làm chỗ trống và tự tạo 2 phương án nhiễu hợp lý.\n"
+        "Trả về JSON: {\"exams\": [{\"topic\": \"string\", \"questions\": [{\"prompt\": \"string with ___\", \"options\": [\"a\",\"b\",\"c\"], \"answer\": 0}]}]}\n\n"
+        + joined
+    )
+    ai_res = _gemini_json(ai_prompt)
+    out = []
+    if isinstance(ai_res, dict) and isinstance(ai_res.get("exams"), list) and ai_res["exams"]:
+        for idx, ex in enumerate(ai_res["exams"]):
+            t = str(ex.get("topic") or (blocks[idx][0] if idx < len(blocks) else f"Part 1 - Đề {idx+1}"))
+            data = normalize_data(1, ex)
+            out.append((t, data, ["AI đã tự động tạo chỗ trống/lựa chọn cho phần còn thiếu — kiểm tra kỹ trước khi duyệt."]))
+        return out
+
+    for t, b in blocks:
+        sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", b) if s.strip()][:5]
+        qs = [{"prompt": s, "options": ["", "", ""], "answer": -1} for s in sents]
+        while len(qs) < 5:
+            qs.append({"prompt": "", "options": ["", "", ""], "answer": -1})
+        out.append((t, {"questions": qs}, ["Chưa có AI hoặc gọi AI lỗi — hãy tự điền chỗ trống ___ và 3 lựa chọn."]))
+    return out
+
 def default_data(part):
     if part == 1:
         return {"questions": [{"prompt": "", "options": ["", "", ""], "answer": -1} for _ in range(5)]}

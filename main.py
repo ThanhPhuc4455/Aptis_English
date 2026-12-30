@@ -297,11 +297,17 @@ def _import_plain_text(text):
                 q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(3, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
             return go(f"/admin?msg=Đã tách {len(found_p3)} bài Reading Part 3. Mở từng bài để kiểm tra và duyệt.")
     found = parse(text)
-    if not found:
-        return go("/admin?msg=Đã đọc được chữ nhưng chưa nhận diện được cấu trúc Part 2 (Topic: hoặc 01. ...) hay Part 3 (ĐỀ 1...).")
-    for topic, s in found:
-        q("INSERT INTO lessons(topic,sentences) VALUES(?,?)", topic, json.dumps(s, ensure_ascii=False))
-    return go(f"/admin?msg=Đã tách {len(found)} bài. Mở từng bài để kiểm tra và duyệt.")
+    if found:
+        for topic, s in found:
+            q("INSERT INTO lessons(topic,sentences) VALUES(?,?)", topic, json.dumps(s, ensure_ascii=False))
+        return go(f"/admin?msg=Đã tách {len(found)} bài. Mở từng bài để kiểm tra và duyệt.")
+    if "reading_ai" in globals():
+        found_p1 = reading_ai.parse_part1_text(text)
+        if found_p1:
+            for topic, pdata, warns in found_p1:
+                q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',1,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(1, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
+            return go(f"/admin?msg=Đã tách {len(found_p1)} bài Reading Part 1. Mở từng bài để kiểm tra và duyệt.")
+    return go("/admin?msg=Đã đọc được chữ nhưng chưa nhận diện được cấu trúc Part 1, Part 2 hay Part 3.")
 
 @app.get("/admin/edit/{i}")
 def edit(req: Request, i: int):
