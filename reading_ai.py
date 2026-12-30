@@ -316,10 +316,10 @@ def parse_part3_text(text):
         out.append((topic or f"Đề {idx+1}", {"people": people, "questions": questions}, warns))
     return out
 
-def _gemini_json(prompt_text):
+def _gemini_json_with_err(prompt_text):
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return None
+        return None, "Chưa cấu hình GEMINI_API_KEY."
     model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt_text}]}],
@@ -330,9 +330,41 @@ def _gemini_json(prompt_text):
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
-        return json.loads(raw["candidates"][0]["content"]["parts"][0]["text"])
-    except Exception:
-        return None
+        txt = raw["candidates"][0]["content"]["parts"][0]["text"].strip()
+        txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.I).strip()
+        return json.loads(txt), ""
+    except urllib.error.HTTPError as e:
+        return None, f"Gemini API lỗi HTTP {e.code} (model={model})."
+    except Exception as e:
+        return None, f"Lỗi gọi Gemini ({model}): {e}"
+
+def _gemini_json(prompt_text):
+    res, _ = _gemini_json_with_err(prompt_text)
+    return res
+
+def _generate_part1_distractors(ai_items):
+    """Gọi Gemini tạo đúng 2 từ gây nhiễu cùng từ loại/chủ đề cho mỗi câu Part 1."""
+    if not ai_items:
+        return {}, ""
+    ai_prompt = (
+        "Bạn là giáo viên ra đề Aptis ESOL General Reading Part 1.\n"
+        "Với mỗi câu tiếng Anh có chỗ trống ___ và đáp án đúng `answer`, hãy tạo ĐÚNG 2 từ gây nhiễu `wrong` "
+        "(CÙNG TỪ LOẠI và chủ đề liên quan nhưng SAI ngữ nghĩa hoặc ngữ pháp trong câu đó, mô phỏng đề thi thật).\n"
+        "KHÔNG sửa `answer` và KHÔNG đổi câu. Trả về JSON duy nhất:\n"
+        "{\"items\": [{\"id\": \"0\", \"wrong\": [\"word1\", \"word2\"]}]}\n\n"
+        + json.dumps(ai_items, ensure_ascii=False)
+    )
+    ai_res, err = _gemini_json_with_err(ai_prompt)
+    if err:
+        return {}, err
+    distractors = {}
+    if isinstance(ai_res, dict) and isinstance(ai_res.get("items"), list):
+        for it in ai_res["items"]:
+            iid = str(it.get("id") or "")
+            wr = [str(w).strip() for w in (it.get("wrong") or []) if str(w).strip()]
+            if iid and len(wr) >= 2:
+                distractors[iid] = wr[:2]
+    return distractors, ("" if distractors else "Gemini không trả về danh sách đáp án sai đúng định dạng.")
 
 def _extract_part1_paren_gaps(block_text):
     """Tìm các từ trong ngoặc (...) và trả về danh sách (prompt_with_blank, answer_word)."""
@@ -390,23 +422,7 @@ def parse_part1_text(text):
                 ai_items.append({"id": item_id, "sentence": prompt, "answer": ans})
                 ref_map.append((bi, gi, item_id))
 
-        distractors = {}
-        if ai_items:
-            ai_prompt = (
-                "Bạn là giáo viên ra đề Aptis ESOL General Reading Part 1.\n"
-                "Với mỗi câu tiếng Anh có chỗ trống ___ và đáp án đúng `answer`, hãy tạo ĐÚNG 2 từ gây nhiễu `wrong` "
-                "(cùng từ loại/chủ đề liên quan nhưng SAI ngữ nghĩa hoặc ngữ pháp trong câu đó, mô phỏng đề thi thật).\n"
-                "KHÔNG sửa `answer` và KHÔNG đổi câu. Trả về JSON duy nhất:\n"
-                "{\"items\": [{\"id\": \"0_0\", \"wrong\": [\"word1\", \"word2\"]}]}\n\n"
-                + json.dumps(ai_items, ensure_ascii=False)
-            )
-            ai_res = _gemini_json(ai_prompt)
-            if isinstance(ai_res, dict) and isinstance(ai_res.get("items"), list):
-                for it in ai_res["items"]:
-                    iid = str(it.get("id") or "")
-                    wr = [str(w).strip() for w in (it.get("wrong") or []) if str(w).strip()]
-                    if iid and len(wr) >= 2:
-                        distractors[iid] = wr[:2]
+        distractors, ai_err = _generate_part1_distractors(ai_items)
 
         out = []
         for bi, (t, b, gaps) in enumerate(parsed_blocks):
@@ -437,7 +453,8 @@ def parse_part1_text(text):
             while len(qs) < 5:
                 qs.append({"prompt": "", "options": ["", "", ""], "answer": -1})
             if missing_ai:
-                warns.append(f"Có {missing_ai} câu chưa tạo được 2 đáp án sai bằng AI — hãy tự bổ sung trước khi duyệt.")
+                extra_msg = f" ({ai_err})" if ai_err else ""
+                warns.append(f"Có {missing_ai} câu chưa tạo được 2 đáp án sai bằng AI{extra_msg} — bấm nút '✨ Tự tạo 2 đáp án sai' hoặc tự nhập.")
             else:
                 warns.append("Đã giữ đúng đáp án trong (...) và dùng AI thêm 2 đáp án sai — kiểm tra lại trước khi duyệt.")
             out.append((t, {"questions": qs}, warns))
@@ -978,6 +995,12 @@ def edit_exam(req: Request, i: int, part: int = 1, msg: str = ""):
         "<button name='action' value='draft' style='background:#475569'>Lưu nháp</button>"
         "<button name='action' value='delete' style='background:#c0262d'>Xóa bài</button></div></form>"
     )
+    extra_btn = ""
+    if i and part == 1:
+        extra_btn = (
+            f"<form method='post' action='/admin/exam/{i}/distractors' style='margin-bottom:.75rem'>"
+            "<button type='submit' style='background:#6d28d9'>✨ Tự tạo 2 đáp án sai (cùng loại) bằng AI</button></form>"
+        )
     if imgs:
         re_ai = (
             f"<form method='post' action='/admin/exam/{i}/ai' style='margin-bottom:.6rem'>"
@@ -986,9 +1009,9 @@ def edit_exam(req: Request, i: int, part: int = 1, msg: str = ""):
         left = "<div class='imgbox sticky'><h3>Ảnh gốc đối chiếu</h3>" + re_ai + "".join(
             f"<img src='/admin/exam/img/{escape(im)}' alt='Ảnh gốc'>" for im in imgs
         ) + "</div>"
-        body = f"{warn_html}<div class='grid2'>{left}<div>{form_html}</div></div>"
+        body = f"{warn_html}{extra_btn}<div class='grid2'>{left}<div>{form_html}</div></div>"
     else:
-        body = warn_html + form_html
+        body = warn_html + extra_btn + form_html
     return main.page(req, f"Sửa Reading {READING_PART_NAMES.get(part, f'Part {part}')}", body)
 
 @app.post("/admin/exam/{i}/quick")
@@ -1029,6 +1052,43 @@ def bulk_exams(req: Request, action: str = Form()):
                 ok_cnt += 1
         return go("/admin?msg=" + urllib.parse.quote(f"Đã duyệt {ok_cnt} bài; bỏ qua {skip_cnt} bài chưa đủ câu/đáp án."))
     raise HTTPException(400)
+
+@app.post("/admin/exam/{i}/distractors")
+def gen_part1_distractors(req: Request, i: int):
+    import random
+    need_admin(req)
+    r = q("SELECT * FROM exams WHERE id=?", i)
+    if not r or r[0]["part"] != 1:
+        raise HTTPException(404)
+    data = normalize_data(1, json.loads(r[0]["data"]))
+    ai_items = []
+    for idx, it in enumerate(data["questions"]):
+        ans_i = it["answer"]
+        ans = it["options"][ans_i].strip() if 0 <= ans_i < 3 else ""
+        if it["prompt"].strip() and ans:
+            ai_items.append({"id": str(idx), "sentence": it["prompt"], "answer": ans})
+    if not ai_items:
+        return go(f"/admin/exam/{i}?msg=" + urllib.parse.quote("Chưa có câu hỏi hoặc đáp án đúng để tạo đáp án sai."))
+    distractors, err = _generate_part1_distractors(ai_items)
+    if err:
+        return go(f"/admin/exam/{i}?msg=" + urllib.parse.quote(err))
+    filled = 0
+    for idx, it in enumerate(data["questions"]):
+        wr = distractors.get(str(idx))
+        ans_i = it["answer"]
+        ans = it["options"][ans_i].strip() if 0 <= ans_i < 3 else ""
+        if wr and ans and all(w.lower() != ans.lower() for w in wr):
+            opts = [ans, wr[0], wr[1]]
+            random.shuffle(opts)
+            it["options"] = opts
+            it["answer"] = opts.index(ans)
+            filled += 1
+    warns = [f"Đã dùng AI thêm 2 đáp án sai cho {filled}/5 câu — kiểm tra lại trước khi duyệt."]
+    q(
+        "UPDATE exams SET data=?, warnings=? WHERE id=?",
+        json.dumps(data, ensure_ascii=False), json.dumps(warns, ensure_ascii=False), i,
+    )
+    return go(f"/admin/exam/{i}?msg=" + urllib.parse.quote(f"Đã tạo 2 đáp án sai cho {filled} câu!"))
 
 @app.post("/admin/exam/{i}/ai")
 def retry_exam_ai(req: Request, i: int):
