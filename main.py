@@ -162,26 +162,58 @@ def need_admin(req):
         raise HTTPException(403, "Chỉ admin được vào")
 
 @app.get("/login")
-def login_page(req: Request, msg: str = ""):
-    alert = f"<div class='first' style='border-left:5px solid var(--purple);margin-bottom:1rem'>{escape(msg)}</div>" if msg else ""
-    def auth_card(act, label, ac_pw, btn_cls, sub):
-        return (
-            f"<form method='post' action='{act}' class='part-box' style='margin:0'>"
-            f"<h2 style='margin-top:0'>{label}</h2>"
-            f"<p style='color:var(--muted);font-size:.9rem;margin-top:-.3rem'>{sub}</p>"
-            f"<div style='display:flex;flex-direction:column;gap:.65rem'>"
-            f"<input name='name' autocomplete='username' placeholder='Tên đăng nhập' required>"
-            f"<input name='pw' type='password' autocomplete='{ac_pw}' placeholder='Mật khẩu (tối thiểu 6 ký tự)' required>"
-            f"<button class='{btn_cls}' style='width:100%'>{label}</button>"
-            f"</div></form>"
-        )
-    cards = (
-        "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem;margin-top:.5rem'>"
-        + auth_card("/login", "Đăng nhập", "current-password", "btn-purple", "Dành cho học viên & quản trị viên")
-        + auth_card("/register", "Đăng ký học viên", "new-password", "", "Tạo tài khoản mới để luyện đề & lưu điểm")
-        + "</div>"
-    )
-    return page(req, "Tài khoản", alert + cards)
+def login_page(req: Request, msg: str = "", tab: str = "login"):
+    is_reg = tab == "register"
+    alert = f"<div style='background:#faf5ff;border:1px solid #e9d5ff;border-left:4px solid #6d28d9;border-radius:10px;padding:.7rem .9rem;margin-bottom:1rem;font-size:.92rem;color:#3b0764'>{escape(msg)}</div>" if msg else ""
+    auth_css = """
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1.25rem;background:radial-gradient(circle at top left,#eff6ff 0%,#f8fafc 45%,#f5f3ff 100%)}
+    .auth-wrap{width:100%;max-width:420px}
+    .auth-brand{text-align:center;margin-bottom:1.25rem}
+    .auth-logo{display:inline-flex;align-items:center;gap:.55rem;font-size:1.35rem;font-weight:800;color:#0f172a;letter-spacing:-.02em}
+    .auth-dot{width:14px;height:14px;border-radius:999px;background:linear-gradient(135deg,#2d0e5f,#2563eb)}
+    .auth-sub{color:#64748b;font-size:.9rem;margin:.3rem 0 0}
+    .auth-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:1.5rem;box-shadow:0 12px 32px rgba(15,23,42,.08)}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;border-radius:11px;padding:4px;margin-bottom:1.2rem;gap:4px}
+    .auth-tab{background:transparent;color:#475569;border:0;border-radius:8px;min-height:38px;font-weight:700;font-size:.92rem;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .auth-tab.active{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.1)}
+    .auth-field{margin-bottom:.9rem}
+    .auth-field label{display:block;font-size:.85rem;font-weight:600;color:#334155;margin-bottom:.35rem}
+    .auth-field input{width:100%;padding:.7rem .85rem;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+    .auth-submit{width:100%;min-height:44px;background:#2d0e5f;color:#fff;border-radius:10px;font-size:.96rem;font-weight:700;margin-top:.25rem}
+    .auth-submit:hover{background:#3b1a6e}
+    .auth-foot{text-align:center;margin-top:1rem;font-size:.86rem;color:#64748b}
+    .auth-foot a{color:#6d28d9;font-weight:600}
+    """
+    html = f"""<!doctype html><html lang='vi'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+    <title>Đăng nhập • Aptis ESOL</title><style>{CSS}{auth_css}</style>
+    <div class='auth-wrap'>
+      <div class='auth-brand'>
+        <div class='auth-logo'><span class='auth-dot'></span>Aptis ESOL</div>
+        <p class='auth-sub'>Hệ thống học &amp; luyện thi Reading chuẩn 5 Questions</p>
+      </div>
+      <div class='auth-card'>
+        <div class='auth-tabs'>
+          <a href='/login' class='auth-tab {'active' if not is_reg else ''}'>Đăng nhập</a>
+          <a href='/login?tab=register' class='auth-tab {'active' if is_reg else ''}'>Đăng ký</a>
+        </div>
+        {alert}
+        <form method='post' action='{'/register' if is_reg else '/login'}'>
+          <div class='auth-field'>
+            <label for='uName'>Tên đăng nhập</label>
+            <input id='uName' name='name' autocomplete='username' placeholder='Nhập tên đăng nhập' required autofocus>
+          </div>
+          <div class='auth-field'>
+            <label for='uPw'>Mật khẩu</label>
+            <input id='uPw' name='pw' type='password' autocomplete='{'new-password' if is_reg else 'current-password'}' placeholder='{'Tối thiểu 6 ký tự' if is_reg else 'Nhập mật khẩu'}' {'minlength="6"' if is_reg else ''} required>
+          </div>
+          <button class='auth-submit'>{'Tạo tài khoản học viên' if is_reg else 'Đăng nhập'}</button>
+        </form>
+        <div class='auth-foot'>
+          {'Đã có tài khoản? <a href="/login">Đăng nhập ngay</a>' if is_reg else 'Học viên mới? <a href="/login?tab=register">Đăng ký tài khoản</a>'}
+        </div>
+      </div>
+    </div></html>"""
+    return HTMLResponse(html)
 
 @app.post("/login")
 def login(req: Request, name: str = Form(), pw: str = Form()):
