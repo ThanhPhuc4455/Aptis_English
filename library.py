@@ -18,14 +18,7 @@ ALLOW = SHOW + (".docx", ".doc", ".txt")
 os.makedirs("uploads", exist_ok=True)
 q("CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, name TEXT, stored TEXT, skill TEXT, part INTEGER, sha TEXT, at TEXT DEFAULT (datetime('now','localtime')))")
 
-old_page = main.page
-def page(req, title, body):
-    res = old_page(req, title, body)
-    if req.session.get("role") == "admin":
-        html = res.body.decode().replace("</nav>", "<a href='/kho'>Kho đề 4 kỹ năng</a></nav>", 1)
-        return type(res)(html)
-    return res
-main.page = page
+# Nav link rendered centrally in main.page()
 
 @app.get("/kho")
 def library(req: Request, msg: str = ""):

@@ -95,14 +95,63 @@ li.move:hover{box-shadow:var(--shadow-md)}
 .flag-btn{background:#fff;color:#b45309;border:1px solid #fcd34d;padding:.25rem .65rem;min-height:32px;font-size:.82rem;border-radius:8px;box-shadow:none}
 .flag-btn.active{background:#fef3c7;border-color:#f59e0b}
 .opt:has(input:checked){border-color:var(--purple);background:#faf5ff}
+nav a.is-active{background:#eff6ff;color:var(--reading)}
+nav .nav-right{margin-left:auto;display:flex;align-items:center;gap:.45rem}
+nav .user-pill{margin-left:0}
+@media(max-width:700px){nav .nav-right{margin-left:0;width:100%;justify-content:space-between;padding-top:.35rem;border-top:1px solid var(--border)}}
+.hero-card{background:linear-gradient(135deg,#ffffff 0%,#f5f3ff 100%);border:1px solid var(--border);border-radius:16px;padding:1.25rem 1.4rem;margin-bottom:1.15rem;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.hero-actions{display:flex;gap:.55rem;flex-wrap:wrap}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
+.kpi-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem;box-shadow:var(--shadow)}
+.kpi-card .k-lbl{font-size:.82rem;color:var(--muted);font-weight:600}
+.kpi-card .k-val{font-size:1.5rem;font-weight:800;color:var(--ink);line-height:1.2;margin-top:.15rem}
+.kpi-card .k-sub{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+.filter-bar{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.6rem 0 .85rem}
+.chip{min-height:34px;padding:.3rem .75rem;border-radius:999px;border:1px solid var(--border);background:#fff;color:#334155;font-size:.84rem;font-weight:600;box-shadow:none;cursor:pointer}
+.chip:hover{background:#f1f5f9}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search-inp{margin-left:auto;min-width:190px;flex:0 1 240px;padding:.4rem .75rem;font-size:.9rem;border-radius:999px}
+@media(max-width:640px){.search-inp{margin-left:0;flex:1 1 100%}}
+.p-tag{display:inline-block;background:var(--reading-bg);color:var(--reading);border:1px solid #bfdbfe;border-radius:6px;padding:.05rem .42rem;font-size:.72rem;font-weight:700;margin-right:.25rem;vertical-align:middle}
+.tile-acts{display:flex;gap:.35rem}
+.tile-act{display:inline-flex;align-items:center;padding:.22rem .6rem;border-radius:7px;font-size:.8rem;font-weight:600;background:var(--reading);color:#fff}
+.tile-act.alt{background:#fff;color:var(--ink);border:1px solid var(--border)}
+.tile-act:hover{opacity:.9}
+.adm-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem}
+.adm-tab{min-height:36px;padding:.35rem .85rem;border-radius:8px;border:1px solid var(--border);background:#f8fafc;color:#334155;font-size:.88rem;font-weight:600;box-shadow:none}
+.adm-tab.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.adm-pane{display:none}.adm-pane.active{display:block}
+.adm-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:10px;padding:.65rem .9rem;margin:.4rem 0}
+.adm-row:hover{border-color:#cbd5e1}
+.adm-ok{background:#dcfce7;color:#166534;padding:.12rem .5rem;border-radius:999px;font-size:.75rem;font-weight:700}
+.adm-draft{background:#fef3c7;color:#92400e;padding:.12rem .5rem;border-radius:999px;font-size:.75rem;font-weight:700}
+.btn-sm{min-height:34px;padding:.25rem .65rem;font-size:.82rem;border-radius:7px;box-shadow:none}
+.btn-outline{background:#fff;color:#0f172a;border:1px solid var(--border);box-shadow:none}
 """
 
 def page(req, title, body):
     u = req.session.get("user")
-    nav = "<span class='brand'><span class='brand-dot'></span>Aptis ESOL</span><a href='/'>Bài Reading</a>"
-    if req.session.get("role") == "admin":
-        nav += "<a href='/admin'>Quản lý đề</a>"
-    nav += f"<span class='user-pill'>{escape(u)}</span><a href='/logout'>Đăng xuất</a>" if u else "<a href='/login'>Đăng nhập</a>"
+    role = req.session.get("role")
+    path = req.url.path
+    def lnk(href, label, match=None):
+        active = path == href if match is None else match(path)
+        return f"<a href='{href}' class='{'is-active' if active else ''}'>{label}</a>"
+
+    nav = "<span class='brand'><span class='brand-dot'></span>Aptis ESOL</span>"
+    if not u:
+        nav += lnk("/login", "Đăng nhập")
+    elif role == "admin":
+        nav += lnk("/admin", "Quản lý đề", lambda p: p == "/admin" or p.startswith("/admin/exam") or p.startswith("/admin/edit"))
+        nav += lnk("/admin/import", "Nhập ảnh / AI", lambda p: p.startswith("/admin/import"))
+        nav += lnk("/kho", "Kho tài liệu", lambda p: p.startswith("/kho"))
+        nav += lnk("/", "Xem cấu trúc đề", lambda p: p == "/" or p.startswith("/do/") or p.startswith("/exam/"))
+        nav += f"<div class='nav-right'><span class='user-pill'>Admin • {escape(u)}</span><a href='/logout'>Đăng xuất</a></div>"
+    else:
+        nav += lnk("/", "Trang chủ", lambda p: p == "/" or p.startswith("/do/") or p.startswith("/exam/"))
+        nav += lnk("/study", "Học tập", lambda p: p == "/study" or (p.startswith("/study/") and not p.startswith("/study/notes")))
+        nav += lnk("/study/notes", "Sổ tay", lambda p: p.startswith("/study/notes"))
+        nav += lnk("/reading/mock", "Thi thử (5 Qs)", lambda p: p.startswith("/reading/mock"))
+        nav += f"<div class='nav-right'><span class='user-pill'>{escape(u)}</span><a href='/logout'>Đăng xuất</a></div>"
     return HTMLResponse(f"<!doctype html><html lang='vi'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{escape(title)}</title><style>{CSS}</style><nav>{nav}</nav><h1>{escape(title)}</h1>{body}</html>")
 
 def go(url):
@@ -160,31 +209,40 @@ def home(req: Request):
     if not u:
         return go("/login")
     is_admin = req.session.get("role") == "admin"
-    rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
-    items = "".join(
-        f"<a class='lesson-tile' href='/do/{r['id']}'>"
-        f"<span class='title'>{escape(r['topic'])}</span>"
-        f"<span class='meta'><span>Part 2 • Sắp xếp câu</span>"
-        f"<span>{('Điểm: ' + r['best']) if (r['best'] and not is_admin) else 'Mở →'}</span></span></a>"
-        for r in rows
-    )
-    note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
-    mock_cta = "" if is_admin else (
-        "<div class='part-box' style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-left:5px solid #2d0e5f'>"
-        "<div><strong>Thi thử Reading chuẩn Aptis (5 Questions • 35 phút)</strong>"
-        "<div style='color:var(--muted);font-size:.9rem'>Tự ghép Q1 (Part 1) + Q2 &amp; Q3 (2 bài Part 2 khác nhau) + Q4 (Part 3) + Q5 (Part 4) từ ngân hàng đề đã duyệt.</div></div>"
-        "<a href='/reading/mock'><button type='button' style='background:#2d0e5f'>Vào thi thử →</button></a>"
+    if is_admin:
+        note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm. Vào <a href='/admin'><strong>Quản lý đề</strong></a> để thêm/duyệt/dọn đề.</p>"
+        if "reading_ai" in globals():
+            return page(req, "Xem cấu trúc đề Reading", note + reading_ai.render_home_sections(u, is_admin=True))
+        return page(req, "Xem cấu trúc đề Reading", note)
+
+    # Student stats
+    learned, review, notes_cnt, mock_cnt = 0, 0, 0, 0
+    if "study" in globals():
+        learned = q("SELECT COUNT(*) c FROM study_progress WHERE user=? AND status='learned'", u)[0]["c"]
+        review = q("SELECT COUNT(*) c FROM study_progress WHERE user=? AND status='review'", u)[0]["c"]
+        notes_cnt = q("SELECT COUNT(*) c FROM study_notes WHERE user=?", u)[0]["c"]
+    if "reading_mock" in globals():
+        mock_cnt = q("SELECT COUNT(*) c FROM mock_sessions WHERE user=? AND submitted_at IS NOT NULL", u)[0]["c"]
+
+    hero = (
+        "<div class='hero-card'>"
+        f"<div><div style='color:var(--muted);font-size:.9rem;font-weight:600'>Xin chào, {escape(u)}</div>"
+        "<h2 style='margin:.15rem 0;font-size:1.35rem'>Luyện thi Aptis Reading chuẩn 5 Questions</h2>"
+        "<div style='color:var(--muted);font-size:.9rem'>Học thuộc &amp; ghi chú ở mục <strong>Học tập</strong>, sau đó vào <strong>Thi thử 35 phút</strong>.</div></div>"
+        "<div class='hero-actions'>"
+        "<a href='/reading/mock'><button type='button' style='background:#2d0e5f'>Thi thử 5 Qs (35p)</button></a>"
+        "<a href='/study'><button type='button'>Vào Học tập</button></a>"
+        "</div></div>"
+        "<div class='kpi-row'>"
+        f"<div class='kpi-card'><div class='k-lbl'>Đã thuộc</div><div class='k-val' style='color:#16a34a'>{learned}</div></div>"
+        f"<div class='kpi-card'><div class='k-lbl'>Cần ôn lại</div><div class='k-val' style='color:#b45309'>{review}</div></div>"
+        f"<div class='kpi-card'><div class='k-lbl'>Highlight &amp; Ghi chú</div><div class='k-val' style='color:#6d28d9'>{notes_cnt}</div></div>"
+        f"<div class='kpi-card'><div class='k-lbl'>Lượt thi thử</div><div class='k-val' style='color:var(--reading)'>{mock_cnt}</div></div>"
         "</div>"
     )
-    part2_html = (
-        f"<details class='part-box' open><summary>"
-        f"<span><span class='skill-pill sk-reading'>Reading</span> Part 2: Sắp xếp câu</span>"
-        f"<span class='badge'>{len(rows)} bài</span></summary>"
-        f"<div class='lesson-grid'>{items or '<p>Chưa có bài nào được duyệt.</p>'}</div></details>"
-    )
     if "reading_ai" in globals():
-        return page(req, "Bài Reading", note + mock_cta + reading_ai.render_home_sections(u, is_admin=is_admin, part2_html=part2_html))
-    return page(req, "Bài Reading", note + mock_cta + part2_html)
+        return page(req, "Trang chủ Học viên", hero + reading_ai.render_home_sections(u, is_admin=False))
+    return page(req, "Trang chủ Học viên", hero)
 
 def get_lesson(req, i):
     r = q("SELECT * FROM lessons WHERE id=?", i)
@@ -313,40 +371,166 @@ def read_file(name, data):
 @app.get("/admin")
 def admin(req: Request, msg: str = ""):
     need_admin(req)
-    body = (
-        f"<p>{escape(msg)}</p>"
-        "<form method='post' action='/admin/upload' enctype='multipart/form-data'><input type='file' name='file' accept='.docx,.pdf,.txt' required> <button>Tải đề lên</button></form>"
-        "<form method='post' action='/admin/paste' style='margin:.6rem 0'><textarea name='raw_text' rows='4' placeholder='Hoặc dán đề trực tiếp từ Zalo/Word vào đây (Part 2 có Topic:, Part 3 có ĐỀ 1...)' required></textarea><button style='margin-top:.3rem'>Tách đề từ văn bản</button></form>"
-        "<div class='card'>"
-        "<div class='row'>"
-        "<a href='/admin/import'><button type='button'>Nhập từ nhiều ảnh / file (AI)</button></a>"
-        "<a href='/admin/exam/0?part=1'><button type='button'>+ Thêm Part 1</button></a>"
-        "<a href='/admin/edit/0'><button type='button'>+ Thêm Part 2</button></a>"
-        "<a href='/admin/exam/0?part=3'><button type='button'>+ Thêm Part 3</button></a>"
-        "<a href='/admin/exam/0?part=4'><button type='button'>+ Thêm Part 4</button></a>"
-        "</div>"
-        "<form method='post' action='/admin/all/bulk' class='row' style='margin-top:.5rem'>"
-        "<button name='action' value='approve_all' style='background:#16803c'>Duyệt tất cả chờ duyệt</button>"
-        "<button name='action' value='delete_drafts' style='background:#c0262d' onclick=\"return confirm('Xóa tất cả bài đang chờ duyệt (Part 1, 2, 3, 4)?')\">Xóa tất cả chờ duyệt</button>"
-        "</form>"
-        "<form method='post' action='/admin/dedupe' class='row' style='margin-top:.45rem'>"
-        "<button style='background:#b45309' onclick=\"return confirm('Tự động giữ lại 1 bản tốt nhất (ưu tiên đã duyệt, đủ câu nhất) và xóa các đề trùng tên?')\">Dọn đề trùng lặp (Part 1, 2, 3, 4)</button>"
-        "</form></div>"
-        "<h2>Reading Part 2</h2><ul style='list-style:none;padding:0'>"
-    )
-    for r in q("SELECT * FROM lessons ORDER BY approved,id"):
-        n = len(json.loads(r["sentences"]))
-        tog_val, tog_lbl, tog_bg = ("draft", "Lưu nháp", "#475569") if r["approved"] else ("approve", "Duyệt", "#16803c")
-        body += (
-            f"<li style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap'>"
-            f"<div><span class='skill-pill sk-reading'>Part 2</span> <a href='/admin/edit/{r['id']}'>{escape(r['topic'])}</a> <small>({n} câu, {'đã duyệt' if r['approved'] else 'chờ duyệt'})</small></div>"
-            f"<form method='post' action='/admin/lesson/{r['id']}/quick' style='display:flex;gap:.35rem'>"
-            f"<button name='action' value='{tog_val}' style='background:{tog_bg};padding:.35rem .65rem'>{tog_lbl}</button>"
-            f"<button name='action' value='delete' style='background:#c0262d;padding:.35rem .65rem' onclick=\"return confirm('Xóa bài này?')\">Xóa</button>"
-            f"</form></li>"
+    p2_rows = q("SELECT id, topic, sentences, approved FROM lessons ORDER BY approved, id")
+    ex_rows = q("SELECT id, part, topic, approved, images FROM exams WHERE skill='Reading' ORDER BY approved, part, id DESC") if "reading_ai" in globals() else []
+
+    stats = {1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0]}  # [approved, total]
+    all_rows_html = ""
+    draft_total = 0
+
+    for r in p2_rows:
+        stats[2][1] += 1
+        if r["approved"]:
+            stats[2][0] += 1
+        else:
+            draft_total += 1
+        n = len(json.loads(r["sentences"] or "[]"))
+        st_key = "ok" if r["approved"] else "draft"
+        st_html = "<span class='adm-ok'>Đã duyệt</span>" if r["approved"] else "<span class='adm-draft'>Chờ duyệt</span>"
+        tog_val, tog_lbl, tog_bg = ("draft", "Bỏ duyệt", "#475569") if r["approved"] else ("approve", "Duyệt", "#16803c")
+        all_rows_html += (
+            f"<div class='adm-row' data-part='2' data-st='{st_key}' data-title='{escape(r['topic'].lower())}'>"
+            f"<div><span class='p-tag'>Part 2</span> <a href='/admin/edit/{r['id']}' style='font-weight:600;color:var(--ink)'>{escape(r['topic'])}</a> "
+            f"{st_html} <small style='color:var(--muted)'>{n} câu</small></div>"
+            f"<form method='post' action='/admin/lesson/{r['id']}/quick' style='display:flex;gap:.35rem;flex-wrap:wrap'>"
+            f"<a href='/admin/edit/{r['id']}'><button type='button' class='btn-sm btn-outline'>Sửa</button></a>"
+            f"<button name='action' value='{tog_val}' class='btn-sm' style='background:{tog_bg}'>{tog_lbl}</button>"
+            f"<button name='action' value='delete' class='btn-sm' style='background:#dc2626' onclick=\"return confirm('Xóa bài này?')\">Xóa</button>"
+            f"</form></div>"
         )
-    extra = reading_ai.render_admin_sections() if "reading_ai" in globals() else ""
-    return page(req, "Quản lý đề", body + "</ul>" + extra)
+
+    for r in ex_rows:
+        p = int(r["part"])
+        if p in stats:
+            stats[p][1] += 1
+            if r["approved"]:
+                stats[p][0] += 1
+            else:
+                draft_total += 1
+        imgs = json.loads(r["images"] or "[]")
+        img_tag = f" • {len(imgs)} ảnh" if imgs else ""
+        st_key = "ok" if r["approved"] else "draft"
+        st_html = "<span class='adm-ok'>Đã duyệt</span>" if r["approved"] else "<span class='adm-draft'>Chờ duyệt</span>"
+        tog_val, tog_lbl, tog_bg = ("draft", "Bỏ duyệt", "#475569") if r["approved"] else ("approve", "Duyệt", "#16803c")
+        all_rows_html += (
+            f"<div class='adm-row' data-part='{p}' data-st='{st_key}' data-title='{escape(r['topic'].lower())}'>"
+            f"<div><span class='p-tag'>Part {p}</span> <a href='/admin/exam/{r['id']}' style='font-weight:600;color:var(--ink)'>{escape(r['topic'])}</a> "
+            f"{st_html} <small style='color:var(--muted)'>{img_tag}</small></div>"
+            f"<form method='post' action='/admin/exam/{r['id']}/quick' style='display:flex;gap:.35rem;flex-wrap:wrap'>"
+            f"<a href='/admin/exam/{r['id']}'><button type='button' class='btn-sm btn-outline'>Sửa</button></a>"
+            f"<button name='action' value='{tog_val}' class='btn-sm' style='background:{tog_bg}'>{tog_lbl}</button>"
+            f"<button name='action' value='delete' class='btn-sm' style='background:#dc2626' onclick=\"return confirm('Xóa bài này?')\">Xóa</button>"
+            f"</form></div>"
+        )
+
+    total_all = sum(v[1] for v in stats.values())
+    ok_all = sum(v[0] for v in stats.values())
+    msg_html = f"<div class='first' style='border-left:5px solid var(--purple);margin-bottom:1rem'>{escape(msg)}</div>" if msg else ""
+
+    kpis = "<div class='kpi-row'>"
+    for p, desc in ((1, "Điền từ (Q1)"), (2, "Sắp xếp câu (Q2&Q3)"), (3, "Ghép ý kiến (Q4)"), (4, "Tiêu đề (Q5)")):
+        a, t = stats[p]
+        d = t - a
+        sub = f"{d} chờ duyệt" if d else "Tất cả đã duyệt"
+        kpis += f"<div class='kpi-card'><div class='k-lbl'>Part {p} • {desc}</div><div class='k-val'>{a}/{t}</div><div class='k-sub'>{sub}</div></div>"
+    kpis += "</div>"
+
+    import_box = (
+        "<div class='part-box'>"
+        "<div class='adm-tabs'>"
+        "<button type='button' class='adm-tab active' data-tab='paste'>Dán văn bản (Zalo/Word)</button>"
+        "<button type='button' class='adm-tab' data-tab='file'>Tải file (.pdf / .docx / .txt)</button>"
+        "<a href='/admin/import'><button type='button' class='adm-tab' style='background:#eff6ff;color:var(--reading);border-color:#bfdbfe'>Nhập nhiều ảnh (AI) →</button></a>"
+        "</div>"
+        "<div class='adm-pane active' id='pane-paste'>"
+        "<form method='post' action='/admin/paste'>"
+        "<textarea name='raw_text' rows='4' placeholder='Dán đề vào đây: Part 1 (ĐỀ 1: ... có từ trong ngoặc), Part 2 (Topic: ...), Part 3 (ĐỀ 1: ...), Part 4 (Topic: ... 7 tiêu đề)...' required></textarea>"
+        "<div style='display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;align-items:center'>"
+        "<button>Tách đề tự động</button>"
+        "<span style='color:var(--muted);font-size:.85rem'>Tự bỏ qua bài trùng tên • Lưu ở trạng thái chờ duyệt</span>"
+        "</div></form></div>"
+        "<div class='adm-pane' id='pane-file'>"
+        "<form method='post' action='/admin/upload' enctype='multipart/form-data' style='display:flex;gap:.5rem;flex-wrap:wrap;align-items:center'>"
+        "<input type='file' name='file' accept='.docx,.pdf,.txt' required> <button>Tải file &amp; Tách đề</button>"
+        "</form></div>"
+        "<hr style='border:0;border-top:1px solid var(--border);margin:.9rem 0'>"
+        "<div style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap'>"
+        "<div style='display:flex;gap:.4rem;flex-wrap:wrap'>"
+        "<a href='/admin/exam/0?part=1'><button type='button' class='btn-sm btn-outline'>+ Part 1</button></a>"
+        "<a href='/admin/edit/0'><button type='button' class='btn-sm btn-outline'>+ Part 2</button></a>"
+        "<a href='/admin/exam/0?part=3'><button type='button' class='btn-sm btn-outline'>+ Part 3</button></a>"
+        "<a href='/admin/exam/0?part=4'><button type='button' class='btn-sm btn-outline'>+ Part 4</button></a>"
+        "</div>"
+        "<div style='display:flex;gap:.4rem;flex-wrap:wrap'>"
+        "<form method='post' action='/admin/all/bulk' style='display:inline'>"
+        "<button name='action' value='approve_all' class='btn-sm' style='background:#16a34a'>Duyệt tất cả chờ duyệt</button></form>"
+        "<form method='post' action='/admin/dedupe' style='display:inline'>"
+        "<button class='btn-sm' style='background:#b45309' onclick=\"return confirm('Giữ 1 bản tốt nhất và xóa các đề trùng tên?')\">Dọn đề trùng</button></form>"
+        "<form method='post' action='/admin/all/bulk' style='display:inline'>"
+        "<button name='action' value='delete_drafts' class='btn-sm' style='background:#dc2626' onclick=\"return confirm('Xóa tất cả bài đang chờ duyệt (Part 1, 2, 3, 4)?')\">Xóa chờ duyệt</button></form>"
+        "</div></div></div>"
+    )
+
+    filters = (
+        "<div class='filter-bar'>"
+        f"<button type='button' class='chip active' data-af='all'>Tất cả ({total_all})</button>"
+        f"<button type='button' class='chip' data-af='draft'>Chờ duyệt ({draft_total})</button>"
+        f"<button type='button' class='chip' data-af='ok'>Đã duyệt ({ok_all})</button>"
+        f"<button type='button' class='chip' data-af='p1'>Part 1 ({stats[1][1]})</button>"
+        f"<button type='button' class='chip' data-af='p2'>Part 2 ({stats[2][1]})</button>"
+        f"<button type='button' class='chip' data-af='p3'>Part 3 ({stats[3][1]})</button>"
+        f"<button type='button' class='chip' data-af='p4'>Part 4 ({stats[4][1]})</button>"
+        "<input id='admSearch' class='search-inp' placeholder='Tìm tên đề...'>"
+        "</div>"
+    )
+
+    list_box = (
+        f"<div class='part-box'><h2 style='margin-top:0'>Ngân hàng đề ({total_all} bài)</h2>"
+        + filters
+        + "<div id='admList'>" + (all_rows_html or "<p style='color:var(--muted)'>Chưa có đề nào.</p>") + "</div>"
+        + "<p id='admEmpty' style='display:none;color:var(--muted)'>Không có đề nào khớp bộ lọc.</p></div>"
+    )
+
+    js = """<script>
+    (function(){
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.adm-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + btn.dataset.tab));
+        };
+      });
+      let mode = 'all';
+      const inp = document.getElementById('admSearch');
+      const rows = [...document.querySelectorAll('#admList .adm-row')];
+      const empty = document.getElementById('admEmpty');
+      function apply(){
+        const kw = (inp.value || '').trim().toLowerCase();
+        let shown = 0;
+        rows.forEach(r => {
+          const okMode = (
+            mode === 'all' ||
+            (mode === 'draft' && r.dataset.st === 'draft') ||
+            (mode === 'ok' && r.dataset.st === 'ok') ||
+            (mode === 'p' + r.dataset.part)
+          );
+          const okKw = !kw || r.dataset.title.includes(kw);
+          r.style.display = (okMode && okKw) ? 'flex' : 'none';
+          if(okMode && okKw) shown++;
+        });
+        if(empty) empty.style.display = shown ? 'none' : 'block';
+      }
+      document.querySelectorAll('[data-af]').forEach(b => {
+        b.onclick = () => {
+          mode = b.dataset.af;
+          document.querySelectorAll('[data-af]').forEach(x => x.classList.toggle('active', x === b));
+          apply();
+        };
+      });
+      if(inp) inp.oninput = apply;
+    })();
+    </script>"""
+
+    return page(req, "Quản lý đề", msg_html + kpis + import_box + list_box + js)
 
 def _norm_topic(t):
     return re.sub(r"\s+", " ", (t or "").strip()).lower().rstrip(".")

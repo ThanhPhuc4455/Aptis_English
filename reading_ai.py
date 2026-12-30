@@ -48,8 +48,6 @@ _prev_page = main.page
 def _page(req, title, body):
     res = _prev_page(req, title, body)
     html = res.body.decode().replace("</style>", EXTRA_CSS + "</style>", 1)
-    if req.session.get("role") == "admin":
-        html = html.replace("</nav>", "<a href='/admin/import'>Nhập đề AI (ảnh)</a></nav>", 1)
     return type(res)(html)
 main.page = _page
 
@@ -594,38 +592,93 @@ def validate_for_approve(part, topic, data):
     return ""
 
 def render_home_sections(user, is_admin=False, part2_html=""):
-    html = (
-        "<div class='skill-grid'>"
-        "<div class='skill-card active'><div class='skill-ico sk-reading'>📖</div><div><strong>Reading</strong><br><small style='color:var(--muted)'>35 phút • 4 Parts</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-listening'>🎧</div><div><strong>Listening</strong><br><small style='color:var(--muted)'>40 phút • Sắp mở</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-writing'>✏️</div><div><strong>Writing</strong><br><small style='color:var(--muted)'>50 phút • Sắp mở</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-speaking'>🎙️</div><div><strong>Speaking</strong><br><small style='color:var(--muted)'>12 phút • Sắp mở</small></div></div>"
-        "<div class='skill-card'><div class='skill-ico sk-gv'>文A</div><div><strong>Grammar &amp; Vocab</strong><br><small style='color:var(--muted)'>25 phút • Sắp mở</small></div></div>"
-        "</div>"
-    )
+    p2_rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", user)
+    tiles = ""
+    counts = {1: 0, 2: len(p2_rows), 3: 0, 4: 0}
     for part in (1, 2, 3, 4):
         if part == 2:
-            html += part2_html
+            for r in p2_rows:
+                badge = f"Điểm: {r['best']}" if (r["best"] and not is_admin) else "Part 2"
+                actions = (
+                    f"<a class='tile-act' href='/do/{r['id']}'>Xem cấu trúc →</a>"
+                    if is_admin else
+                    f"<a class='tile-act alt' href='/study/lesson/{r['id']}'>Học</a>"
+                    f"<a class='tile-act' href='/do/{r['id']}'>Làm bài</a>"
+                )
+                tiles += (
+                    f"<div class='lesson-tile' data-part='2' data-title='{escape(r['topic'].lower())}'>"
+                    f"<div><span class='p-tag'>Part 2</span> <span class='title'>{escape(r['topic'])}</span></div>"
+                    f"<div class='meta'><span>{badge}</span><div class='tile-acts'>{actions}</div></div></div>"
+                )
             continue
         rows = q(
             "SELECT e.id, e.topic, (SELECT MAX(score)||'/'||total FROM exam_results WHERE user=? AND exam_id=e.id) best "
             "FROM exams e WHERE skill='Reading' AND part=? AND approved=1 ORDER BY e.id",
             user, part,
         )
-        items = "".join(
-            f"<a class='lesson-tile' href='/exam/{r['id']}'>"
-            f"<span class='title'>{escape(r['topic'])}</span>"
-            f"<span class='meta'><span>Part {part}</span>"
-            f"<span>{('Điểm: ' + r['best']) if (r['best'] and not is_admin) else 'Mở →'}</span></span></a>"
-            for r in rows
-        )
-        html += (
-            f"<details class='part-box' open><summary>"
-            f"<span><span class='skill-pill sk-reading'>Reading</span> {escape(READING_PART_NAMES[part])}</span>"
-            f"<span class='badge'>{len(rows)} bài</span></summary>"
-            f"<div class='lesson-grid'>{items or '<p>Chưa có bài nào được duyệt.</p>'}</div></details>"
-        )
-    return html
+        counts[part] = len(rows)
+        for r in rows:
+            badge = f"Điểm: {r['best']}" if (r["best"] and not is_admin) else f"Part {part}"
+            actions = (
+                f"<a class='tile-act' href='/exam/{r['id']}'>Xem cấu trúc →</a>"
+                if is_admin else
+                f"<a class='tile-act alt' href='/study/exam/{r['id']}'>Học</a>"
+                f"<a class='tile-act' href='/exam/{r['id']}'>Làm bài</a>"
+            )
+            tiles += (
+                f"<div class='lesson-tile' data-part='{part}' data-title='{escape(r['topic'].lower())}'>"
+                f"<div><span class='p-tag'>Part {part}</span> <span class='title'>{escape(r['topic'])}</span></div>"
+                f"<div class='meta'><span>{badge}</span><div class='tile-acts'>{actions}</div></div></div>"
+            )
+
+    total = sum(counts.values())
+    skills = (
+        "<div class='skill-grid'>"
+        "<div class='skill-card active'><div class='skill-ico sk-reading'>📖</div><div><strong>Reading</strong><br><small style='color:var(--muted)'>35p • 4 Parts</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-listening'>🎧</div><div><strong>Listening</strong><br><small style='color:var(--muted)'>40p • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-writing'>✏️</div><div><strong>Writing</strong><br><small style='color:var(--muted)'>50p • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-speaking'>🎙️</div><div><strong>Speaking</strong><br><small style='color:var(--muted)'>12p • Sắp mở</small></div></div>"
+        "<div class='skill-card'><div class='skill-ico sk-gv'>文A</div><div><strong>Grammar &amp; Vocab</strong><br><small style='color:var(--muted)'>25p • Sắp mở</small></div></div>"
+        "</div>"
+    )
+    bar = (
+        "<div class='filter-bar'>"
+        f"<button type='button' class='chip active' data-hpart='all'>Tất cả ({total})</button>"
+        f"<button type='button' class='chip' data-hpart='1'>Part 1 ({counts[1]})</button>"
+        f"<button type='button' class='chip' data-hpart='2'>Part 2 ({counts[2]})</button>"
+        f"<button type='button' class='chip' data-hpart='3'>Part 3 ({counts[3]})</button>"
+        f"<button type='button' class='chip' data-hpart='4'>Part 4 ({counts[4]})</button>"
+        "<input id='homeSearch' class='search-inp' placeholder='Tìm chủ đề...'>"
+        "</div>"
+    )
+    empty = "<p id='homeEmpty' style='display:none;color:var(--muted)'>Không có bài phù hợp.</p>"
+    js = """<script>
+    (function(){
+      let part = 'all';
+      const qInp = document.getElementById('homeSearch');
+      const cards = [...document.querySelectorAll('#homeGrid .lesson-tile')];
+      const empty = document.getElementById('homeEmpty');
+      function apply(){
+        const kw = (qInp.value || '').trim().toLowerCase();
+        let shown = 0;
+        cards.forEach(c => {
+          const ok = (part === 'all' || c.dataset.part === part) && (!kw || c.dataset.title.includes(kw));
+          c.style.display = ok ? 'flex' : 'none';
+          if(ok) shown++;
+        });
+        if(empty) empty.style.display = shown ? 'none' : 'block';
+      }
+      document.querySelectorAll('[data-hpart]').forEach(b => {
+        b.onclick = () => {
+          part = b.dataset.hpart;
+          document.querySelectorAll('[data-hpart]').forEach(x => x.classList.toggle('active', x === b));
+          apply();
+        };
+      });
+      if(qInp) qInp.oninput = apply;
+    })();
+    </script>"""
+    return f"{skills}<div class='part-box'><h2 style='margin-top:0'>Ngân hàng bài luyện Reading</h2>{bar}<div class='lesson-grid' id='homeGrid'>{tiles or '<p>Chưa có bài nào được duyệt.</p>'}</div>{empty}</div>{js}"
 
 def render_admin_sections():
     rows = q("SELECT id, part, topic, approved, images FROM exams WHERE skill='Reading' ORDER BY approved, part, id DESC")

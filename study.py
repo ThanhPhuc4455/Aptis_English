@@ -66,8 +66,6 @@ _prev_page_study = main.page
 def _study_page(req, title, body):
     res = _prev_page_study(req, title, body)
     html = res.body.decode().replace("</style>", STUDY_CSS + "</style>", 1)
-    if req.session.get("user") and req.session.get("role") != "admin":
-        html = html.replace("</nav>", "<a href='/study'>Học tập</a></nav>", 1)
     return type(res)(html)
 main.page = _study_page
 
