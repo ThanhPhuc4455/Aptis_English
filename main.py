@@ -81,10 +81,12 @@ def home(req: Request):
     u = req.session.get("user")
     if not u:
         return go("/login")
+    is_admin = req.session.get("role") == "admin"
     rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
-    items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {'Điểm cao nhất: ' + r['best'] if r['best'] else ''}</li>" for r in rows)
-    part2_html = f"<h2>Reading Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
-    extra = reading_ai.render_home_sections(u) if "reading_ai" in globals() else ""
+    items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>" for r in rows)
+    note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
+    part2_html = f"{note}<h2>Reading Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+    extra = reading_ai.render_home_sections(u, is_admin=is_admin) if "reading_ai" in globals() else ""
     return page(req, "Bài Reading", part2_html + extra)
 
 def get_lesson(req, i):
@@ -98,6 +100,9 @@ def do(req: Request, i: int):
     if not req.session.get("user"):
         return go("/login")
     lesson, s = get_lesson(req, i)
+    if req.session.get("role") == "admin":
+        items = "".join(f"<li>{escape(x)}</li>" for x in s[1:])
+        return page(req, lesson["topic"], f"<p class='warn'>Chế độ xem cấu trúc đề (Admin) — <a href='/admin/edit/{i}'>Sửa bài này</a></p><div class='first'>{escape(s[0])}</div><ol>{items}</ol>")
     order = list(range(1, len(s)))
     random.shuffle(order)
     items = "".join(f"<li class='move' data-i='{k}'>☰ {escape(s[k])}</li>" for k in order)
@@ -110,6 +115,8 @@ def grade(req: Request, i: int, order: str = Form()):
     u = req.session.get("user")
     if not u:
         return go("/login")
+    if req.session.get("role") == "admin":
+        raise HTTPException(403, "Admin chỉ xem cấu trúc đề, không nộp bài")
     lesson, s = get_lesson(req, i)
     try:
         ids = [int(x) for x in order.split(",")]

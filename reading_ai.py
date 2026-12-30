@@ -369,7 +369,7 @@ def validate_for_approve(part, topic, data):
         return "Part không hợp lệ."
     return ""
 
-def render_home_sections(user):
+def render_home_sections(user, is_admin=False):
     html = ""
     for part in (1, 3, 4):
         rows = q(
@@ -379,7 +379,7 @@ def render_home_sections(user):
         )
         items = "".join(
             f"<li><a href='/exam/{r['id']}'>{escape(r['topic'])}</a> "
-            f"{'Điểm cao nhất: ' + r['best'] if r['best'] else ''}</li>"
+            f"{('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>"
             for r in rows
         )
         html += f"<h2>Reading {escape(READING_PART_NAMES[part])}</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
@@ -830,9 +830,11 @@ def _get_exam(req, i):
 def do_exam(req: Request, i: int):
     if not req.session.get("user"):
         return go("/login")
+    is_admin = req.session.get("role") == "admin"
     row, data = _get_exam(req, i)
     part = row["part"]
-    body = f"<p class='badge'>Reading {escape(READING_PART_NAMES[part])}</p><form method='post'>"
+    banner = f"<p class='warn'>Chế độ xem cấu trúc đề (Admin) — <a href='/admin/exam/{i}'>Sửa bài này</a></p>" if is_admin else ""
+    body = f"{banner}<p class='badge'>Reading {escape(READING_PART_NAMES[part])}</p><form method='post'>"
     if part == 1:
         for idx, item in enumerate(data["questions"]):
             opts = "".join(
@@ -863,7 +865,7 @@ def do_exam(req: Request, i: int):
                 f"<select name='q{idx}' required><option value=''>-- Chọn tiêu đề --</option>{opts}</select></div>"
             )
         body += f"<div class='card sticky'><strong>Danh sách tiêu đề:</strong><ul style='margin:.4rem 0;padding-left:1.2rem'>{heads}</ul></div>{paras}"
-    body += "<button>Nộp bài</button></form>"
+    body += ("</form>" if is_admin else "<button>Nộp bài</button></form>")
     return main.page(req, row["topic"], body)
 
 @app.post("/exam/{i}")
@@ -871,6 +873,8 @@ async def grade_exam(req: Request, i: int):
     u = req.session.get("user")
     if not u:
         return go("/login")
+    if req.session.get("role") == "admin":
+        raise HTTPException(403, "Admin chỉ xem cấu trúc đề, không nộp bài")
     row, data = _get_exam(req, i)
     part = row["part"]
     form = await req.form()
