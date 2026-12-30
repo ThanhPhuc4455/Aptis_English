@@ -468,7 +468,7 @@ def validate_for_approve(part, topic, data):
         return "Part không hợp lệ."
     return ""
 
-def render_home_sections(user, is_admin=False):
+def render_home_sections(user, is_admin=False, part2_html=""):
     html = (
         "<div class='card' style='display:flex;gap:.5rem;flex-wrap:wrap;align-items:center'>"
         "<span class='skill-pill sk-reading'>Reading (35p)</span>"
@@ -478,7 +478,10 @@ def render_home_sections(user, is_admin=False):
         "<span class='skill-pill sk-gv'>Grammar &amp; Vocabulary (25p • sắp mở)</span>"
         "</div>"
     )
-    for part in (1, 3, 4):
+    for part in (1, 2, 3, 4):
+        if part == 2:
+            html += part2_html
+            continue
         rows = q(
             "SELECT e.id, e.topic, (SELECT MAX(score)||'/'||total FROM exam_results WHERE user=? AND exam_id=e.id) best "
             "FROM exams e WHERE skill='Reading' AND part=? AND approved=1 ORDER BY e.id",

@@ -124,9 +124,10 @@ def home(req: Request):
     rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
     items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>" for r in rows)
     note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
-    part2_html = f"{note}<h2><span class='skill-pill sk-reading'>Reading</span> Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
-    extra = reading_ai.render_home_sections(u, is_admin=is_admin) if "reading_ai" in globals() else ""
-    return page(req, "Bài Reading", part2_html + extra)
+    part2_html = f"<h2><span class='skill-pill sk-reading'>Reading</span> Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+    if "reading_ai" in globals():
+        return page(req, "Bài Reading", note + reading_ai.render_home_sections(u, is_admin=is_admin, part2_html=part2_html))
+    return page(req, "Bài Reading", note + part2_html)
 
 def get_lesson(req, i):
     r = q("SELECT * FROM lessons WHERE id=?", i)
