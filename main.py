@@ -31,56 +31,78 @@ if ADMIN_PASSWORD:
 
 CSS = """
 :root{
-  --bg:#f4f6f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--border:#dbe3ec;
+  --bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;
   --purple:#6d28d9;--purple-dark:#5b21b6;--red:#dc2626;--gray-ans:#64748b;
   --reading:#2563eb;--reading-bg:#eff6ff;
   --listening:#16a34a;--listening-bg:#f0fdf4;
   --writing:#ea580c;--writing-bg:#fff7ed;
   --speaking:#9333ea;--speaking-bg:#faf5ff;
   --gv:#e11d48;--gv-bg:#fff1f2;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 6px 18px rgba(15,23,42,.07);
 }
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:68rem;margin:auto;padding:1rem;background:var(--bg);color:var(--ink);line-height:1.55}
-a{color:var(--reading);text-decoration:none}a:hover{text-decoration:underline}
-nav{display:flex;gap:.75rem 1.1rem;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-nav a{font-weight:600}nav span{color:var(--muted);font-size:.92rem;margin-left:auto}
-@media(max-width:640px){nav span{margin-left:0}}
-h1{font-size:1.6rem;margin:.5rem 0 1rem}
-h2{font-size:1.15rem;margin:1.2rem 0 .5rem;display:flex;align-items:center;gap:.5rem}
-input,textarea,select,button{font:inherit;padding:.6rem .75rem;max-width:100%;border-radius:8px}
-input,textarea,select{border:1px solid var(--border);background:#fff}
+body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:72rem;margin:auto;padding:1rem 1.25rem 3rem;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:var(--reading);text-decoration:none}a:hover{text-decoration:none}
+nav{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:.65rem 1rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+nav .brand{font-weight:800;font-size:1.05rem;color:var(--ink);margin-right:.5rem;display:inline-flex;align-items:center;gap:.45rem}
+nav .brand-dot{width:10px;height:10px;border-radius:999px;background:linear-gradient(135deg,var(--purple),var(--reading))}
+nav a{font-weight:600;font-size:.92rem;color:#334155;padding:.45rem .8rem;border-radius:8px;transition:background .15s,color .15s}
+nav a:hover{background:#f1f5f9;color:var(--reading)}
+nav .user-pill{margin-left:auto;background:#f1f5f9;color:#334155;padding:.35rem .75rem;border-radius:999px;font-size:.85rem;font-weight:600}
+@media(max-width:640px){nav .user-pill{margin-left:0}}
+h1{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;margin:.25rem 0 1.1rem;color:#0f172a}
+h2{font-size:1.15rem;font-weight:700;margin:1.35rem 0 .65rem;display:flex;align-items:center;gap:.5rem}
+input,textarea,select,button{font:inherit;padding:.65rem .85rem;max-width:100%;border-radius:10px}
+input,textarea,select{border:1px solid var(--border);background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--reading);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 textarea{width:100%}
-button{background:var(--reading);color:#fff;border:0;cursor:pointer;font-weight:600;min-height:42px;transition:opacity .15s}
-button:hover{opacity:.92}
-li,.first{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem .95rem;margin:.45rem 0}
-li.move{cursor:grab;user-select:none}
-.ok{border-left:6px solid #16a34a;background:#f0fdf4}.no{border-left:6px solid #dc2626;background:#fef2f2}
-.skill-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .65rem;border-radius:999px;font-size:.82rem;font-weight:700}
+button{background:var(--reading);color:#fff;border:0;cursor:pointer;font-weight:600;min-height:42px;transition:transform .1s,opacity .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+button:hover{opacity:.94}button:active{transform:translateY(1px)}
+ul{list-style:none;padding:0;margin:.5rem 0}
+li,.first{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.05rem;margin:.5rem 0;box-shadow:var(--shadow)}
+li.move{cursor:grab;user-select:none;transition:box-shadow .15s}
+li.move:hover{box-shadow:var(--shadow-md)}
+.ok{border-left:5px solid #16a34a;background:#f0fdf4}.no{border-left:5px solid #dc2626;background:#fef2f2}
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;margin-bottom:1.5rem}
+.skill-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem;display:flex;align-items:center;gap:.8rem;box-shadow:var(--shadow)}
+.skill-card.active{border-color:#93c5fd;box-shadow:0 2px 10px rgba(37,99,235,.08)}
+.skill-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+.skill-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.22rem .7rem;border-radius:999px;font-size:.82rem;font-weight:700}
 .sk-reading{background:var(--reading-bg);color:var(--reading);border:1px solid #bfdbfe}
 .sk-listening{background:var(--listening-bg);color:var(--listening);border:1px solid #bbf7d0}
 .sk-writing{background:var(--writing-bg);color:var(--writing);border:1px solid #fed7aa}
 .sk-speaking{background:var(--speaking-bg);color:var(--speaking);border:1px solid #e9d5ff}
 .sk-gv{background:var(--gv-bg);color:var(--gv);border:1px solid #fecdd3}
+.part-box{background:#fff;border:1px solid var(--border);border-radius:16px;padding:1rem 1.15rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.part-box summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-weight:700;font-size:1.05rem}
+.part-box summary::-webkit-details-marker{display:none}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.65rem;margin-top:.85rem}
+.lesson-tile{display:flex;flex-direction:column;justify-content:space-between;gap:.4rem;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;color:var(--ink);transition:border-color .15s,background .15s,transform .12s}
+.lesson-tile:hover{background:#fff;border-color:#93c5fd;transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.lesson-tile .title{font-weight:600;color:#0f172a}
+.lesson-tile .meta{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
 .btn-purple{background:var(--purple)}.btn-purple:hover{background:var(--purple-dark)}
 .btn-finish{background:#0f172a}
-.aptis-bar{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;position:sticky;top:.5rem;z-index:20;box-shadow:0 2px 8px rgba(15,23,42,.06)}
-.prog-wrap{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:.45rem 0 .65rem}
-.prog-fill{height:100%;width:0%;background:var(--red);transition:width .2s}
+.aptis-bar{background:#fff;border:1px solid var(--border);border-radius:14px;padding:.85rem 1.05rem;margin-bottom:1rem;position:sticky;top:.5rem;z-index:20;box-shadow:var(--shadow-md)}
+.prog-wrap{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:.55rem 0 .7rem}
+.prog-fill{height:100%;width:0%;background:var(--red);transition:width .25s ease}
 .qnav{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
-.qdot{min-width:34px;height:34px;padding:0 .5rem;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--ink);font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.88rem}
+.qdot{min-width:36px;height:36px;padding:0 .5rem;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink);font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.88rem;min-height:36px;box-shadow:none}
 .qdot.ans{background:var(--gray-ans);color:#fff;border-color:var(--gray-ans)}
 .qdot.flag{outline:2px solid #f59e0b;outline-offset:1px}
 .qdot.cur{box-shadow:0 0 0 2px var(--purple)}
-.flag-btn{background:#fff;color:#b45309;border:1px solid #fcd34d;padding:.25rem .6rem;min-height:32px;font-size:.82rem;border-radius:6px}
+.flag-btn{background:#fff;color:#b45309;border:1px solid #fcd34d;padding:.25rem .65rem;min-height:32px;font-size:.82rem;border-radius:8px;box-shadow:none}
 .flag-btn.active{background:#fef3c7;border-color:#f59e0b}
+.opt:has(input:checked){border-color:var(--purple);background:#faf5ff}
 """
 
 def page(req, title, body):
     u = req.session.get("user")
-    nav = "<a href='/'>Bài Reading</a>"
+    nav = "<span class='brand'><span class='brand-dot'></span>Aptis ESOL</span><a href='/'>Bài Reading</a>"
     if req.session.get("role") == "admin":
         nav += "<a href='/admin'>Quản lý đề</a>"
-    nav += f"<span>{escape(u)}</span><a href='/logout'>Đăng xuất</a>" if u else "<a href='/login'>Đăng nhập</a>"
+    nav += f"<span class='user-pill'>{escape(u)}</span><a href='/logout'>Đăng xuất</a>" if u else "<a href='/login'>Đăng nhập</a>"
     return HTMLResponse(f"<!doctype html><html lang='vi'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{escape(title)}</title><style>{CSS}</style><nav>{nav}</nav><h1>{escape(title)}</h1>{body}</html>")
 
 def go(url):
@@ -122,9 +144,20 @@ def home(req: Request):
         return go("/login")
     is_admin = req.session.get("role") == "admin"
     rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
-    items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>" for r in rows)
+    items = "".join(
+        f"<a class='lesson-tile' href='/do/{r['id']}'>"
+        f"<span class='title'>{escape(r['topic'])}</span>"
+        f"<span class='meta'><span>Part 2 • Sắp xếp câu</span>"
+        f"<span>{('Điểm: ' + r['best']) if (r['best'] and not is_admin) else 'Mở →'}</span></span></a>"
+        for r in rows
+    )
     note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
-    part2_html = f"<h2><span class='skill-pill sk-reading'>Reading</span> Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+    part2_html = (
+        f"<details class='part-box' open><summary>"
+        f"<span><span class='skill-pill sk-reading'>Reading</span> Part 2: Sắp xếp câu</span>"
+        f"<span class='badge'>{len(rows)} bài</span></summary>"
+        f"<div class='lesson-grid'>{items or '<p>Chưa có bài nào được duyệt.</p>'}</div></details>"
+    )
     if "reading_ai" in globals():
         return page(req, "Bài Reading", note + reading_ai.render_home_sections(u, is_admin=is_admin, part2_html=part2_html))
     return page(req, "Bài Reading", note + part2_html)
