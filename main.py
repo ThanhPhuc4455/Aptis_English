@@ -81,9 +81,13 @@ def home(req: Request):
     u = req.session.get("user")
     if not u:
         return go("/login")
+    is_admin = req.session.get("role") == "admin"
     rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
-    items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {'Điểm cao nhất: ' + r['best'] if r['best'] else ''}</li>" for r in rows)
-    return page(req, "Reading Part 2", f"<ul>{items}</ul>" if rows else "<p>Chưa có bài nào được duyệt.</p>")
+    items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {('Điểm cao nhất: ' + r['best']) if (r['best'] and not is_admin) else ''}</li>" for r in rows)
+    note = "<p class='warn'>Chế độ Admin: chỉ xem cấu trúc đề, không nộp bài hay lưu điểm.</p>" if is_admin else ""
+    part2_html = f"{note}<h2>Reading Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+    extra = reading_ai.render_home_sections(u, is_admin=is_admin) if "reading_ai" in globals() else ""
+    return page(req, "Bài Reading", part2_html + extra)
 
 def get_lesson(req, i):
     r = q("SELECT * FROM lessons WHERE id=?", i)
@@ -96,6 +100,9 @@ def do(req: Request, i: int):
     if not req.session.get("user"):
         return go("/login")
     lesson, s = get_lesson(req, i)
+    if req.session.get("role") == "admin":
+        items = "".join(f"<li>{escape(x)}</li>" for x in s[1:])
+        return page(req, lesson["topic"], f"<p class='warn'>Chế độ xem cấu trúc đề (Admin) — <a href='/admin/edit/{i}'>Sửa bài này</a></p><div class='first'>{escape(s[0])}</div><ol>{items}</ol>")
     order = list(range(1, len(s)))
     random.shuffle(order)
     items = "".join(f"<li class='move' data-i='{k}'>☰ {escape(s[k])}</li>" for k in order)
@@ -108,6 +115,8 @@ def grade(req: Request, i: int, order: str = Form()):
     u = req.session.get("user")
     if not u:
         return go("/login")
+    if req.session.get("role") == "admin":
+        raise HTTPException(403, "Admin chỉ xem cấu trúc đề, không nộp bài")
     lesson, s = get_lesson(req, i)
     try:
         ids = [int(x) for x in order.split(",")]
@@ -120,22 +129,73 @@ def grade(req: Request, i: int, order: str = Form()):
     right = "".join(f"<li>{escape(x)}</li>" for x in s[1:])
     return page(req, f"{lesson['topic']}: {sum(marks)}/{len(marks)}", f"<ol>{yours}</ol><h2>Đáp án</h2><div class='first'>{escape(s[0])}</div><ol>{right}</ol><a href='/do/{i}'>Làm lại</a>")
 
-def parse(text):
-    """Tách các bài: dòng 'Topic:', câu mở đầu, rồi các câu đánh số."""
+def _split_sentences(lines):
+    """Gộp các dòng bị ngắt giữa chừng khi có đánh số 0./O./1..5. hoặc bảng số 0..5; giữ nguyên từng dòng nếu không đánh số."""
+    num_re = re.compile(r"^(?:(\d{1,2}|O)\s*[.)]\s*(.*)|([0-5]|O)\s{2,}(.+)|([0-5]|O)\s+([A-Z\"'].+))$")
+    has_num = any(num_re.match(l) for l in lines)
+    if not has_num:
+        return [l for l in lines if l]
+    sents = []
+    for l in lines:
+        m = num_re.match(l)
+        if m:
+            txt = (m.group(2) if m.group(1) is not None else (m.group(4) if m.group(3) is not None else m.group(6))).strip()
+            if txt or m.group(1) is not None:
+                sents.append(txt)
+        elif not sents:
+            sents.append(l)
+        else:
+            sents[-1] = (sents[-1] + " " + l).strip()
+    return [s for s in sents if s]
+
+def _clean_part2_lines(lines):
     out = []
-    for block in re.split(r"(?im)^\s*topic\s*:", text)[1:]:
-        lines = [l.strip() for l in block.splitlines() if l.strip()]
-        if not lines:
+    for l in lines:
+        s = l.strip()
+        if not s:
             continue
-        sents, numbered = [], False
-        for l in lines[1:]:
-            m = re.match(r"\d+\s*[.)]\s*(.*)", l)
-            if m or not sents:
-                sents.append(m.group(1) if m else l)
-                numbered = numbered or bool(m)
-            else:
-                sents[-1] += " " + l
-        out.append((lines[0], sents))
+        if re.match(r"^\d{1,2}:\d{2}$", s):
+            continue
+        if re.match(r"^APTIS GENERAL\s*\|\s*READING PRACTICE$", s, re.I):
+            continue
+        if re.match(r"^READING PART 2\s*&\s*3\s*[•·\-]\s*\d+$", s, re.I):
+            continue
+        out.append(s)
+    return out
+
+def parse(text):
+    """Tách các bài Part 2: dạng 'Topic:' hoặc dạng mục '01. Tên bài' (PDF bảng)."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u200b", "").replace("\xa0", " ")
+    text = re.sub(r"(?im)^.*APTIS GENERAL\s*\|\s*READING PRACTICE.*$", "", text)
+    text = re.sub(r"(?im)^.*READING PART 2\s*&\s*3\s*[•·\-]\s*\d+.*$", "", text)
+    out = []
+    topic_blocks = re.split(r"(?im)^\s*topic\s*:", text)
+    if len(topic_blocks) > 1:
+        for block in topic_blocks[1:]:
+            lines = _clean_part2_lines(block.splitlines())
+            if not lines:
+                continue
+            out.append((lines[0], _split_sentences(lines[1:])))
+        return out
+
+    # Fallback: "01. library card" ... "23. ..."
+    sec_re = re.compile(r"(?m)^\s*\d{2}\.\s+(.+?)\s*$")
+    matches = list(sec_re.finditer(text))
+    for idx, m in enumerate(matches):
+        topic = m.group(1).strip()
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        lines = _clean_part2_lines(text[start:end].splitlines())
+        # Handle "23. Instructions ... O. Thank you ..." wrapped onto next line
+        mo = re.search(r"\s+O\.\s+(.+)$", topic)
+        if mo:
+            first_part = mo.group(1).strip()
+            topic = topic[:mo.start()].strip()
+            extra = []
+            while lines and not re.match(r"^(?:[0-5]|O)\b", lines[0]):
+                extra.append(lines.pop(0))
+            lines = ["O. " + " ".join([first_part] + extra)] + lines
+        out.append((topic, _split_sentences(lines)))
     return out
 
 def read_file(name, data):
@@ -145,7 +205,7 @@ def read_file(name, data):
         return "\n".join(p.text for p in Document(io.BytesIO(data)).paragraphs)
     if name.endswith(".pdf"):
         import fitz
-        return "\n".join(p.get_text() for p in fitz.open(stream=data, filetype="pdf"))
+        return "\n".join(p.get_text(sort=True) for p in fitz.open(stream=data, filetype="pdf"))
     if name.endswith(".txt"):
         return data.decode("utf-8-sig")
     raise HTTPException(400, "Chỉ nhận .docx, .pdf (có chữ) hoặc .txt")
@@ -153,16 +213,92 @@ def read_file(name, data):
 @app.get("/admin")
 def admin(req: Request, msg: str = ""):
     need_admin(req)
-    body = f"<p>{escape(msg)}</p><form method='post' action='/admin/upload' enctype='multipart/form-data'><input type='file' name='file' accept='.docx,.pdf,.txt' required> <button>Tải đề lên</button></form><p><a href='/admin/edit/0'>Thêm bài thủ công</a></p><ul>"
+    body = (
+        f"<p>{escape(msg)}</p>"
+        "<form method='post' action='/admin/upload' enctype='multipart/form-data'><input type='file' name='file' accept='.docx,.pdf,.txt' required> <button>Tải đề lên</button></form>"
+        "<form method='post' action='/admin/paste' style='margin:.6rem 0'><textarea name='raw_text' rows='4' placeholder='Hoặc dán đề trực tiếp từ Zalo/Word vào đây (Part 2 có Topic:, Part 3 có ĐỀ 1...)' required></textarea><button style='margin-top:.3rem'>Tách đề từ văn bản</button></form>"
+        "<div class='row' style='margin:.6rem 0'>"
+        "<a href='/admin/exam/0?part=1'><button type='button'>+ Thêm Part 1</button></a>"
+        "<a href='/admin/edit/0'><button type='button'>+ Thêm Part 2</button></a>"
+        "<a href='/admin/exam/0?part=3'><button type='button'>+ Thêm Part 3</button></a>"
+        "<a href='/admin/exam/0?part=4'><button type='button'>+ Thêm Part 4</button></a>"
+        "</div>"
+        "<form method='post' action='/admin/lessons/bulk' class='row' style='margin:.4rem 0'>"
+        "<button name='action' value='approve_all' style='background:#16803c'>Duyệt tất cả Part 2</button>"
+        "<button name='action' value='delete_drafts' style='background:#c0262d' onclick=\"return confirm('Xóa tất cả Part 2 đang chờ duyệt?')\">Xóa Part 2 chờ duyệt</button>"
+        "</form><ul style='list-style:none;padding:0'>"
+    )
     for r in q("SELECT * FROM lessons ORDER BY approved,id"):
         n = len(json.loads(r["sentences"]))
-        body += f"<li><a href='/admin/edit/{r['id']}'>{escape(r['topic'])}</a> ({n} câu, {'đã duyệt' if r['approved'] else 'chờ duyệt'})</li>"
-    return page(req, "Quản lý đề", body + "</ul>")
+        tog_val, tog_lbl, tog_bg = ("draft", "Lưu nháp", "#475569") if r["approved"] else ("approve", "Duyệt", "#16803c")
+        body += (
+            f"<li style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap'>"
+            f"<div><a href='/admin/edit/{r['id']}'>{escape(r['topic'])}</a> ({n} câu, {'đã duyệt' if r['approved'] else 'chờ duyệt'})</div>"
+            f"<form method='post' action='/admin/lesson/{r['id']}/quick' style='display:flex;gap:.35rem'>"
+            f"<button name='action' value='{tog_val}' style='background:{tog_bg};padding:.35rem .65rem'>{tog_lbl}</button>"
+            f"<button name='action' value='delete' style='background:#c0262d;padding:.35rem .65rem' onclick=\"return confirm('Xóa bài này?')\">Xóa</button>"
+            f"</form></li>"
+        )
+    extra = reading_ai.render_admin_sections() if "reading_ai" in globals() else ""
+    return page(req, "Quản lý đề", body + "</ul>" + extra)
+
+@app.post("/admin/lesson/{i}/quick")
+def quick_lesson(req: Request, i: int, action: str = Form()):
+    need_admin(req)
+    r = q("SELECT * FROM lessons WHERE id=?", i)
+    if not r:
+        raise HTTPException(404)
+    if action == "delete":
+        q("DELETE FROM lessons WHERE id=?", i)
+        return go("/admin?msg=Đã xóa bài Part 2")
+    if action == "draft":
+        q("UPDATE lessons SET approved=0 WHERE id=?", i)
+        return go("/admin?msg=Đã chuyển Part 2 về nháp")
+    if action == "approve":
+        s = json.loads(r[0]["sentences"])
+        if len(s) < 3:
+            return go(f"/admin/edit/{i}")
+        q("UPDATE lessons SET approved=1 WHERE id=?", i)
+        return go("/admin?msg=Đã duyệt Part 2")
+    raise HTTPException(400)
+
+@app.post("/admin/lessons/bulk")
+def bulk_lessons(req: Request, action: str = Form()):
+    need_admin(req)
+    if action == "delete_drafts":
+        q("DELETE FROM lessons WHERE approved=0")
+        return go("/admin?msg=Đã xóa tất cả Part 2 chờ duyệt")
+    if action == "approve_all":
+        ok_cnt = 0
+        for r in q("SELECT id, sentences FROM lessons WHERE approved=0"):
+            if len(json.loads(r["sentences"])) >= 3:
+                q("UPDATE lessons SET approved=1 WHERE id=?", r["id"])
+                ok_cnt += 1
+        return go(f"/admin?msg=Đã duyệt {ok_cnt} bài Part 2")
+    raise HTTPException(400)
 
 @app.post("/admin/upload")
 def upload(req: Request, file: UploadFile = File()):
     need_admin(req)
-    found = parse(read_file(file.filename, file.file.read()))
+    return _import_plain_text(read_file(file.filename, file.file.read()))
+
+@app.post("/admin/paste")
+def paste_text(req: Request, raw_text: str = Form()):
+    need_admin(req)
+    return _import_plain_text(raw_text)
+
+def _import_plain_text(text):
+    if not text or not text.strip():
+        return go("/admin?msg=File không có chữ (có thể là PDF scan/ảnh). Hãy dùng mục Nhập từ nhiều ảnh hoặc lưu vào Kho đề.")
+    if "reading_ai" in globals():
+        found_p3 = reading_ai.parse_part3_text(text)
+        if found_p3:
+            for topic, pdata, warns in found_p3:
+                q("INSERT INTO exams(skill,part,topic,data,warnings,approved) VALUES('Reading',3,?,?,?,0)", topic, json.dumps(reading_ai.normalize_data(3, pdata), ensure_ascii=False), json.dumps(warns, ensure_ascii=False))
+            return go(f"/admin?msg=Đã tách {len(found_p3)} bài Reading Part 3. Mở từng bài để kiểm tra và duyệt.")
+    found = parse(text)
+    if not found:
+        return go("/admin?msg=Đã đọc được chữ nhưng chưa nhận diện được cấu trúc Part 2 (Topic: hoặc 01. ...) hay Part 3 (ĐỀ 1...).")
     for topic, s in found:
         q("INSERT INTO lessons(topic,sentences) VALUES(?,?)", topic, json.dumps(s, ensure_ascii=False))
     return go(f"/admin?msg=Đã tách {len(found)} bài. Mở từng bài để kiểm tra và duyệt.")
@@ -175,12 +311,13 @@ def edit(req: Request, i: int):
     warn = "" if len(s) == 6 else f"<p class='first no'>Bài đang có {len(s)} câu, dạng này thường cần 6 câu.</p>"
     return page(req, "Sửa đề", f"""{warn}<form method='post'><input name='topic' value='{escape(topic)}' placeholder='Topic' required>
 <p>Mỗi dòng một câu theo đúng thứ tự, dòng đầu là câu mở đầu.</p><textarea name='text' rows='12' required>{escape(chr(10).join(s))}</textarea>
-<button name='action' value='approve'>Lưu và duyệt</button> <button name='action' value='draft'>Lưu nháp</button> <button name='action' value='delete'>Xóa bài</button></form>""")
+<button name='action' value='approve'>Lưu và duyệt</button> <button name='action' value='draft' formnovalidate>Lưu nháp</button> <button name='action' value='delete' formnovalidate>Xóa bài</button></form>""")
 
 @app.post("/admin/edit/{i}")
 def save(req: Request, i: int, topic: str = Form(), text: str = Form(), action: str = Form()):
     need_admin(req)
-    s = [l.strip() for l in text.splitlines() if l.strip()]
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    s = _split_sentences(lines)
     if action == "delete":
         q("DELETE FROM lessons WHERE id=?", i)
         return go("/admin?msg=Đã xóa bài")
@@ -193,3 +330,4 @@ def save(req: Request, i: int, topic: str = Form(), text: str = Form(), action: 
     return go("/admin?msg=" + ("Đã duyệt" if ok else "Đã lưu nháp"))
 
 import library
+import reading_ai
