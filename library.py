@@ -21,17 +21,15 @@ q("CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, name TEXT, stored TE
 old_page = main.page
 def page(req, title, body):
     res = old_page(req, title, body)
-    html = res.body.decode().replace("</nav>", "<a href='/kho'>Kho đề 4 kỹ năng</a></nav>", 1)
-    return type(res)(html)
+    if req.session.get("role") == "admin":
+        html = res.body.decode().replace("</nav>", "<a href='/kho'>Kho đề 4 kỹ năng</a></nav>", 1)
+        return type(res)(html)
+    return res
 main.page = page
-
-def login_needed(req):
-    if not req.session.get("user"):
-        raise HTTPException(403, "Hãy đăng nhập")
 
 @app.get("/kho")
 def library(req: Request, msg: str = ""):
-    login_needed(req)
+    need_admin(req)
     body = f"<p>{escape(msg)}</p>"
     if req.session.get("role") == "admin":
         opts = "".join(f"<option value='{s}|{i}'>{escape(s)} - Part {i}: {escape(d)}</option>" for s, ps in FORMAT.items() for i, d in enumerate(ps, 1))
@@ -77,7 +75,7 @@ def add(req: Request, where: str = Form(), files: List[UploadFile] = File()):
     return go("/kho?msg=" + main.re.sub(r"[&#%]", " ", "; ".join(notes)))
 
 def get_file(req, i):
-    login_needed(req)
+    need_admin(req)
     r = q("SELECT * FROM files WHERE id=?", i)
     if not r:
         raise HTTPException(404)
