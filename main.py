@@ -83,7 +83,9 @@ def home(req: Request):
         return go("/login")
     rows = q("SELECT l.id,l.topic,(SELECT MAX(score)||'/'||total FROM results WHERE user=? AND lesson=l.id) best FROM lessons l WHERE approved=1 ORDER BY id", u)
     items = "".join(f"<li><a href='/do/{r['id']}'>{escape(r['topic'])}</a> {'Điểm cao nhất: ' + r['best'] if r['best'] else ''}</li>" for r in rows)
-    return page(req, "Reading Part 2", f"<ul>{items}</ul>" if rows else "<p>Chưa có bài nào được duyệt.</p>")
+    part2_html = f"<h2>Reading Part 2: Sắp xếp câu</h2><ul>{items or '<li>Chưa có bài nào được duyệt.</li>'}</ul>"
+    extra = reading_ai.render_home_sections(u) if "reading_ai" in globals() else ""
+    return page(req, "Bài Reading", part2_html + extra)
 
 def get_lesson(req, i):
     r = q("SELECT * FROM lessons WHERE id=?", i)
@@ -157,7 +159,8 @@ def admin(req: Request, msg: str = ""):
     for r in q("SELECT * FROM lessons ORDER BY approved,id"):
         n = len(json.loads(r["sentences"]))
         body += f"<li><a href='/admin/edit/{r['id']}'>{escape(r['topic'])}</a> ({n} câu, {'đã duyệt' if r['approved'] else 'chờ duyệt'})</li>"
-    return page(req, "Quản lý đề", body + "</ul>")
+    extra = reading_ai.render_admin_sections() if "reading_ai" in globals() else ""
+    return page(req, "Quản lý đề", body + "</ul>" + extra)
 
 @app.post("/admin/upload")
 def upload(req: Request, file: UploadFile = File()):
@@ -193,3 +196,4 @@ def save(req: Request, i: int, topic: str = Form(), text: str = Form(), action: 
     return go("/admin?msg=" + ("Đã duyệt" if ok else "Đã lưu nháp"))
 
 import library
+import reading_ai
